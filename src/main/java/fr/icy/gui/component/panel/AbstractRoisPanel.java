@@ -63,6 +63,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Range;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -564,8 +565,13 @@ public abstract class AbstractRoisPanel extends ToolbarPanel implements ActiveSe
         }
     }
 
-    protected @NonNull ROIResults getRoiResults(final @Range(from = 0, to = Integer.MAX_VALUE) int rowModelIndex) throws IndexOutOfBoundsException {
-        return filteredRoiResultsList.get(rowModelIndex);
+    protected @Nullable ROIResults getRoiResults(final @Range(from = 0, to = Integer.MAX_VALUE) int rowModelIndex) throws IndexOutOfBoundsException {
+        final List<ROIResults> entries = filteredRoiResultsList;
+
+        if ((rowModelIndex >= 0) && (rowModelIndex < entries.size()))
+            return entries.get(rowModelIndex);
+
+        return null;
     }
 
     /**
@@ -1329,31 +1335,31 @@ public abstract class AbstractRoisPanel extends ToolbarPanel implements ActiveSe
         }
 
         @Override
-        public Object getValueAt(final int row, final int column) throws IndexOutOfBoundsException {
+        public @Nullable Object getValueAt(final int row, final int column) throws IndexOutOfBoundsException {
             final ROIResults roiResults = getRoiResults(row);
 
-            //if (roiResults != null)
-            return roiResults.getValueAt(column);
+            if (roiResults != null)
+                return roiResults.getValueAt(column);
 
-            //return null;
+            return null;
         }
 
         @Override
         public void setValueAt(final Object value, final int row, final int column) throws IndexOutOfBoundsException {
             final ROIResults roiResults = getRoiResults(row);
 
-            //if (roiResults != null)
-            roiResults.setValueAt(value, column);
+            if (roiResults != null)
+                roiResults.setValueAt(value, column);
         }
 
         @Override
         public boolean isCellEditable(final int row, final int column) throws IndexOutOfBoundsException {
             final ROIResults roiResults = getRoiResults(row);
 
-            //if (roiResults != null)
-            return roiResults.isEditable(column);
+            if (roiResults != null)
+                return roiResults.isEditable(column);
 
-            //return false;
+            return false;
         }
     }
 
