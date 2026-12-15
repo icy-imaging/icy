@@ -82,6 +82,10 @@ public final class ROIBar extends IcyToolbar implements ExtensionLoader.Extensio
 
         openClose = e -> {
             if (e.getSource() instanceof IcyToggleButton) {
+                final Sequence seq = Icy.getMainInterface().getActiveSequence();
+                if (seq != null && !seq.getSelectedROIs().isEmpty())
+                    seq.setSelectedROI(null);
+
                 if (selected == null || !selected.equals(e.getSource())) {
                     selected = (ROIDrawButton) e.getSource();
                 }
@@ -195,6 +199,9 @@ public final class ROIBar extends IcyToolbar implements ExtensionLoader.Extensio
     public void unselectROITool() {
         roiGroup.clearSelection();
         selected = null;
+        final Sequence seq = Icy.getMainInterface().getActiveSequence();
+        if (seq != null && !seq.getSelectedROIs().isEmpty())
+            seq.setSelectedROI(null);
     }
 
     @Override
