@@ -49,8 +49,9 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Objects;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Base class for Plugin, provide some helper methods.<br>
@@ -363,7 +364,7 @@ public abstract class Plugin implements AutoCloseable {
             return extractResourceTo(SystemUtil.getTempLibraryDirectory() + FileUtil.separator + mappedlibName, libUrl);
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, "Error while extracting packed library " + libName + ".", e);
+            LOGGER.log(ERROR, "Error while extracting packed library " + libName + ".", e);
         }
 
         return null;

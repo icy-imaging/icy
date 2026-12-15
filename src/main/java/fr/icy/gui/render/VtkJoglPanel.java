@@ -32,6 +32,8 @@ import java.awt.*;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * Kind of custom vtkJoglPanelComponent
  *
@@ -215,9 +217,8 @@ public class VtkJoglPanel extends GLJPanel {
             if (!rw.GetClassName().equals("vtkXOpenGLRenderWindow")) {
                 rw = null;
             }
-            else {
-                LOGGER.warning("The render window has been kept around to prevent a crash");
-            }
+            else if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "The render window has been kept around to prevent a crash");
         }
         finally {
             // removing the renderWindow is let to the superclass

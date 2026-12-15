@@ -28,8 +28,9 @@ import java.io.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 public final class ExtensionConfig {
     private static final Logger LOGGER = Logger.getLogger(ExtensionConfig.class.getName());
@@ -56,7 +57,7 @@ public final class ExtensionConfig {
             YAML.dump(config, new BufferedWriter(new FileWriter(configFile)));
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, "Could not save config file: " + configFile.getAbsolutePath() + ".", e);
+            LOGGER.log(ERROR, "Could not save config file: " + configFile.getAbsolutePath() + ".", e);
             return false;
         }
 

@@ -44,8 +44,9 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -208,13 +209,15 @@ public class ROIWatershedCalculator implements Callable<Void> {
             smoothingFilter.computeFiltering();
         }
         catch (final ConvolutionException e) {
-            LOGGER.log(Level.WARNING, "z sigma 2 too large. Trying with 1.", e);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "z sigma 2 too large. Trying with 1.", e);
             try {
                 smoothingFilter = GaussianFiltering.create(this.domainDistanceMap, new double[]{2, 2, 1});
                 smoothingFilter.computeFiltering();
             }
             catch (final ConvolutionException e1) {
-                LOGGER.log(Level.WARNING, "z sigma 1 too large. Using original distance map.", e1);
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "z sigma 1 too large. Using original distance map.", e1);
                 return this.domainDistanceMap;
             }
         }

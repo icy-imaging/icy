@@ -27,8 +27,9 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Date;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * XLSX (excel) utilities class (create and write XLSX documents).
@@ -87,8 +88,8 @@ public final class XLSXUtil {
      * Create the file if does not exists.
      */
     public static void saveAndClose(final @NonNull Workbook workbook, final @NonNull File file) throws IOException {
-        if (!file.getName().endsWith(FILE_DOT_EXTENSION))
-            LOGGER.warning("Saving workbook in non-xlsx file.");
+        if (!file.getName().endsWith(FILE_DOT_EXTENSION) && LOGGER.isLoggable(WARNING))
+            LOGGER.log(WARNING, "Saving workbook in non-xlsx file.");
         final FileOutputStream os = new FileOutputStream(file);
         workbook.write(os);
         os.close();
@@ -410,8 +411,8 @@ public final class XLSXUtil {
 
                 // use tab as separator
                 for (final String col : line.split(separator)) {
-                    if (!setCellString(sheet, x, y, col))
-                        LOGGER.warning(String.format("Cannot write in XLSX cell at position (%d, %d)", x, y));
+                    if (!setCellString(sheet, x, y, col) && LOGGER.isLoggable(WARNING))
+                        LOGGER.log(WARNING, String.format("Cannot write in XLSX cell at position (%d, %d)", x, y));
                     x++;
                 }
 
@@ -424,7 +425,7 @@ public final class XLSXUtil {
             return true;
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+            LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
             return false;
         }
     }
@@ -456,7 +457,7 @@ public final class XLSXUtil {
      */
     public static boolean setFromCSVFile(final @NonNull Sheet sheet, final @NonNull File file, final @NonNull String separator) throws InterruptedException {
         if (!file.exists() || !file.isFile() || !file.canRead()) {
-            LOGGER.severe(String.format("Cannot read CSV file: %s", file.getAbsolutePath()));
+            LOGGER.log(ERROR, String.format("Cannot read CSV file: %s", file.getAbsolutePath()));
             return false;
         }
 
@@ -466,7 +467,7 @@ public final class XLSXUtil {
             return readCSVLines(sheet, reader, separator);
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+            LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
             return false;
         }
     }

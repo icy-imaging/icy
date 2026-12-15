@@ -32,14 +32,15 @@ import java.util.HashSet;
  * @author Thomas Musset
  */
 public class PluginStartupPreferencePanel extends PluginListPreferencePanel implements ExtensionLoader.ExtensionLoaderListener {
-    public static final String NODE_NAME = "Startup Plugin";
+    public static final String NODE_NAME = "Startup Plugins";
 
     final HashSet<String> inactives;
 
     public PluginStartupPreferencePanel(final PreferenceFrame parent) {
-        super(parent, NODE_NAME, PluginPreferencePanel.NODE_NAME);
+        //super(parent, NODE_NAME, PluginPreferencePanel.NODE_NAME);
+        super(parent, NODE_NAME, ExtensionsPreferencePanel.NODE_NAME);
 
-        inactives = new HashSet<String>();
+        inactives = new HashSet<>();
 
         ExtensionLoader.addListener(this);
 
@@ -55,7 +56,7 @@ public class PluginStartupPreferencePanel extends PluginListPreferencePanel impl
         topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.PAGE_AXIS));
 
         topPanel.add(Box.createVerticalStrut(4));
-        topPanel.add(new JLabel("Setup plugin which should be loaded at startup (daemon plugin only)."));
+        topPanel.add(new JLabel("Setup plugins which should be loaded at startup (daemon plugins only)."));
         topPanel.add(Box.createVerticalStrut(4));
 
         mainPanel.add(topPanel, BorderLayout.NORTH);
@@ -83,8 +84,7 @@ public class PluginStartupPreferencePanel extends PluginListPreferencePanel impl
         if (value)
             inactives.remove(className);
         else {
-            if (!inactives.contains(className))
-                inactives.add(className);
+            inactives.add(className);
         }
     }
 
@@ -97,7 +97,7 @@ public class PluginStartupPreferencePanel extends PluginListPreferencePanel impl
     @Override
     protected void save() {
         // save preferences
-        PluginPreferences.setInactiveDaemons(new ArrayList<String>(inactives));
+        PluginPreferences.setInactiveDaemons(new ArrayList<>(inactives));
         // restart daemon plugins
         ExtensionLoader.resetDaemons();
     }

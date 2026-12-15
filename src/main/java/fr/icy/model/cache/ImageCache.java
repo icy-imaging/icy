@@ -22,8 +22,9 @@ import fr.icy.Icy;
 import fr.icy.model.image.IcyBufferedImage;
 
 import java.util.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Image Cache static util class.<br>
@@ -43,15 +44,16 @@ public final class ImageCache {
                 final String cacheName = "/icy3_cache";
                 cache = new EHCache3(cacheSizeMB, path + cacheName);
 
-                LOGGER.info(String.format(
-                        "Image cache initialized (reserved memory = %d MB, disk cache location = '%s%s'",
-                        cacheSizeMB,
-                        path,
-                        cacheName
-                ));
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, String.format(
+                            "Image cache initialized (reserved memory = %d MB, disk cache location = '%s%s'",
+                            cacheSizeMB,
+                            path,
+                            cacheName
+                    ));
             }
             catch (final Exception e) {
-                LOGGER.log(Level.SEVERE, "Error while initialize image cache.", e);
+                LOGGER.log(ERROR, "Error while initialize image cache.", e);
             }
         }
 
@@ -89,7 +91,8 @@ public final class ImageCache {
             cache.end();
             cache = null;
 
-            LOGGER.info("Image cache shutdown..");
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, "Image cache shutdown…");
         }
     }
 

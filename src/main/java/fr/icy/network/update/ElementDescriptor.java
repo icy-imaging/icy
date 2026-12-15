@@ -33,6 +33,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -342,7 +344,8 @@ public class ElementDescriptor implements XMLPersistent {
 
         name = XMLUtil.getElementValue(node, ID_NAME, "");
         final String v = XMLUtil.getElementValue(node, ID_VERSION, "");
-        LOGGER.config("Element: " + name + " version: " + v);
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, "Element: " + name + " version: " + v);
         version = Version.fromString(v);
         changelog = XMLUtil.getElementValue(node, ID_CHANGES_LOG, "");
 

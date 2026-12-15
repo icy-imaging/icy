@@ -40,8 +40,9 @@ import java.awt.geom.Rectangle2D;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.Semaphore;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Base class defining a generic 3D ROI as a stack of individual 2D ROI slices.
@@ -91,7 +92,7 @@ public class ROI3DStack<R extends ROI2D> extends ROI3D implements ROIListener, O
             return roiClass.getDeclaredConstructor().newInstance();
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "Can't create a new ROI2D slice.", e);
+            LOGGER.log(ERROR, "Can't create a new ROI2D slice.", e);
             return null;
         }
     }

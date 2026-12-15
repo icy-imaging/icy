@@ -34,8 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -109,9 +110,9 @@ public class SequencePersistent implements XMLPersistent {
                 final String message = "Error while loading Sequence XML persistent data.\r\nThe faulty file '" + xmlFilename + "' has been backup as '" + backupName + "'.";
 
                 if (exc != null)
-                    LOGGER.log(Level.SEVERE, message, exc);
+                    LOGGER.log(ERROR, message, exc);
                 else
-                    LOGGER.severe(message);
+                    LOGGER.log(ERROR, message);
 
                 return false;
             }

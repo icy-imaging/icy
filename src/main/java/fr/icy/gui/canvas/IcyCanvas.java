@@ -52,6 +52,7 @@ import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceEvent;
 import fr.icy.model.sequence.SequenceEvent.SequenceEventType;
 import fr.icy.model.sequence.SequenceListener;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.thread.ThreadUtil;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
@@ -67,7 +68,6 @@ import java.awt.image.BufferedImage;
 import java.lang.reflect.Constructor;
 import java.util.*;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -190,7 +190,7 @@ public abstract class IcyCanvas extends JPanel implements KeyListener, ViewerLis
             }
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "Unable to get canvas class name for plugin " + plugin.getName() + ".", e);
+            LOGGER.log(CustomLevel.ERROR, "Unable to get canvas class name for plugin " + plugin.getName() + ".", e);
         }
 
         return null;
@@ -455,7 +455,7 @@ public abstract class IcyCanvas extends JPanel implements KeyListener, ViewerLis
                     addLayer(overlay);
             }
             else
-                LOGGER.severe("Sequence was null when canvas was created.");
+                LOGGER.log(CustomLevel.ERROR, "Sequence was null when canvas was created.");
         }
         finally {
             endUpdate();

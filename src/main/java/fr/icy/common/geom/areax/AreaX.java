@@ -39,8 +39,9 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * This class is a direct branch from the <code>java.awt.geom.Area</code>.
@@ -140,8 +141,8 @@ public class AreaX implements Shape, Cloneable {
             return rules;
         }
         catch (final Throwable t) {
-            if (LOGGER.isLoggable(Level.WARNING))
-                LOGGER.log(Level.WARNING, "Failed to load AreaX rules.", t);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Failed to load AreaX rules.", t);
             return minimalRules;
         }
     }

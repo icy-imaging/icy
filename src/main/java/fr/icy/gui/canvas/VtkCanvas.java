@@ -47,6 +47,7 @@ import fr.icy.model.roi.ROI;
 import fr.icy.model.sequence.DimensionId;
 import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceEvent.SequenceEventType;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.preferences.CanvasPreferences;
 import fr.icy.system.preferences.XMLPreferences;
 import fr.icy.system.thread.ThreadUtil;
@@ -63,7 +64,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -1405,7 +1405,7 @@ public class VtkCanvas extends IcyCanvas3D implements ActionListener, SettingCha
                 return robot.createScreenCapture(bounds);
             }
             catch (final AWTException e) {
-                LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+                LOGGER.log(CustomLevel.ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
                 return null;
             }
 
@@ -1489,7 +1489,8 @@ public class VtkCanvas extends IcyCanvas3D implements ActionListener, SettingCha
         if (z != -1)
             throw new UnsupportedOperationException("Error: getRenderedImage(..) with z != -1 not supported on Canvas3D.");
         if (!canvasView)
-            LOGGER.warning("getRenderedImage(..) with canvasView = false not supported on Canvas3D.");
+            if (LOGGER.isLoggable(CustomLevel.WARNING))
+                LOGGER.log(CustomLevel.WARNING, "getRenderedImage(..) with canvasView = false not supported on Canvas3D.");
 
         return getRenderedImage(t, c);
     }
@@ -1511,7 +1512,8 @@ public class VtkCanvas extends IcyCanvas3D implements ActionListener, SettingCha
         }
         catch (final Exception t) {
             // just ignore as this is async process
-            LOGGER.log(Level.WARNING, t.getLocalizedMessage(), t);
+            if (LOGGER.isLoggable(CustomLevel.WARNING))
+                LOGGER.log(CustomLevel.WARNING, t.getLocalizedMessage(), t); // TODO: replace with better message
         }
     }
 

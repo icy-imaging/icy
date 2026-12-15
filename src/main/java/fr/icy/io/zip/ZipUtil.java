@@ -24,9 +24,10 @@ import fr.icy.network.NetworkUtil;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Enumeration;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.zip.*;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -163,13 +164,13 @@ public class ZipUtil {
                 if (entry.isDirectory()) {
                     if (!FileUtil.createDir(outputDirectory + FileUtil.separator + entry.getName())) {
                         final String message = "ZipUtil.extract(" + zipFile + "," + outputDirectory + ") error: Can't create directory : '" + outputDirectory + FileUtil.separator + entry.getName() + "'.";
-                        LOGGER.severe(message);
+                        LOGGER.log(ERROR, message);
                         ok = false;
                         break;
                     }
                 }
                 else if (!FileUtil.save(outputDirectory + FileUtil.separator + entry.getName(), NetworkUtil.download(file.getInputStream(entry)), true)) {
-                    LOGGER.severe("ZipUtil.extract(" + zipFile + "," + outputDirectory + ") error: Can't save file : '" + outputDirectory + FileUtil.separator + entry.getName() + "'.");
+                    LOGGER.log(ERROR, "ZipUtil.extract(" + zipFile + "," + outputDirectory + ") error: Can't save file : '" + outputDirectory + FileUtil.separator + entry.getName() + "'.");
                     ok = false;
                     break;
                 }
@@ -178,7 +179,7 @@ public class ZipUtil {
             file.close();
         }
         catch (final IOException ioe) {
-            LOGGER.log(Level.SEVERE, "ZipUtil.extract(" + zipFile + "," + outputDirectory + ") error.", ioe);
+            LOGGER.log(ERROR, "ZipUtil.extract(" + zipFile + "," + outputDirectory + ") error.", ioe);
             ok = false;
         }
 
@@ -225,7 +226,7 @@ public class ZipUtil {
         }
         catch (final IOException e) {
             if (showError)
-                LOGGER.log(Level.SEVERE, "ZipUtil.isValid(" + zipFile + ") error.", e);
+                LOGGER.log(ERROR, "ZipUtil.isValid(" + zipFile + ") error.", e);
             return false;
         }
 

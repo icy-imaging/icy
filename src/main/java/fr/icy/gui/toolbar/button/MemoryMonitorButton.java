@@ -37,6 +37,8 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Thomas Musset
  */
@@ -114,12 +116,13 @@ public final class MemoryMonitorButton extends IcyButton implements MouseListene
             final double released = freeAfter - freeBefore;
             final double usedMemory = SystemUtil.getJavaUsedMemory();
 
-            LOGGER.info(String.format(
-                    "Max | Used memory: %s | %s (released by GC: %s)",
-                    UnitUtil.getBytesString(SystemUtil.getJavaMaxMemory()),
-                    UnitUtil.getBytesString((usedMemory > 0) ? usedMemory : 0),
-                    UnitUtil.getBytesString((released > 0) ? released : 0)
-            ));
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, String.format(
+                        "Max | Used memory: %s | %s (released by GC: %s)",
+                        UnitUtil.getBytesString(SystemUtil.getJavaMaxMemory()),
+                        UnitUtil.getBytesString((usedMemory > 0) ? usedMemory : 0),
+                        UnitUtil.getBytesString((released > 0) ? released : 0)
+                ));
         });
     }
 

@@ -31,6 +31,8 @@ import java.awt.geom.Rectangle2D;
 import java.util.Collection;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -204,7 +206,7 @@ public class ROI2DEllipse extends ROI2DRectShape {
             yold = ynew;
             ynew = A0 + xnew * (A1 + xnew * (A2 + xnew * A3));
             if (Math.abs(ynew) > Math.abs(yold)) {
-                LOGGER.severe("Circle fitting error: Newton-Taubin goes wrong direction: |ynew| > |yold|");
+                LOGGER.log(ERROR, "Circle fitting error: Newton-Taubin goes wrong direction: |ynew| > |yold|");
                 xnew = 0;
                 break;
             }
@@ -217,13 +219,14 @@ public class ROI2DEllipse extends ROI2DRectShape {
                 break;
 
             if (iter >= IterMax) {
-                LOGGER.severe("Circle fitting error: Newton-Taubin will not converge");
+                LOGGER.log(ERROR, "Circle fitting error: Newton-Taubin will not converge");
                 xnew = 0;
             }
 
             if (xnew < 0) {
                 // TODO check if it's a warning, error or just debug message
-                LOGGER.warning("Newton-Taubin negative root: x=" + xnew);
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Newton-Taubin negative root: x=" + xnew);
                 xnew = 0;
             }
         }

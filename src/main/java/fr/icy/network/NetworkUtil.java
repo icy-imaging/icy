@@ -42,8 +42,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -336,7 +337,7 @@ public class NetworkUtil {
             sc.init(null, trustAllCerts, new java.security.SecureRandom());
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+            LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
         }
     }
 
@@ -588,7 +589,7 @@ public class NetworkUtil {
             return true;
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "Error while opening system browser.", e);
+            LOGGER.log(ERROR, "Error while opening system browser.", e);
             return false;
         }
     }
@@ -616,7 +617,7 @@ public class NetworkUtil {
         // error while building URL ?
         if (url == null) {
             if (displayError)
-                LOGGER.severe("Can't download '" + path + "', incorrect path !");
+                LOGGER.log(ERROR, "Can't download '" + path + "', incorrect path !");
 
             return null;
         }
@@ -644,7 +645,7 @@ public class NetworkUtil {
             }
             catch (final URISyntaxException e) {
                 if (displayError)
-                    LOGGER.log(Level.SEVERE, "Can't download from '" + url + "', incorrect path !", e);
+                    LOGGER.log(ERROR, "Can't download from '" + url + "', incorrect path !", e);
 
                 return null;
             }
@@ -661,7 +662,7 @@ public class NetworkUtil {
         }
         catch (final Exception e) {
             if (displayError) {
-                LOGGER.log(Level.SEVERE, "Error while downloading '" + uc.getURL() + "'.", e);
+                LOGGER.log(ERROR, "Error while downloading '" + uc.getURL() + "'.", e);
             }
 
             return null;
@@ -676,7 +677,7 @@ public class NetworkUtil {
      */
     public static byte[] download(final File f, final ProgressListener listener, final boolean displayError) {
         if (!f.exists()) {
-            LOGGER.severe("File not found: " + f.getPath());
+            LOGGER.log(ERROR, "File not found: " + f.getPath());
             return null;
         }
 
@@ -685,7 +686,7 @@ public class NetworkUtil {
         }
         catch (final Exception e) {
             if (displayError) {
-                LOGGER.log(Level.SEVERE, "NetworkUtil.download('" + f.getPath() + "',…) error.", e);
+                LOGGER.log(ERROR, "NetworkUtil.download('" + f.getPath() + "',…) error.", e);
             }
 
             return null;
@@ -731,7 +732,8 @@ public class NetworkUtil {
                     // download canceled ?
                     if (!listener.notifyProgress(off, len)) {
                         in.close();
-                        LOGGER.warning("Interrupted by user.");
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "Interrupted by user.");
                         return null;
                     }
                 }
@@ -767,7 +769,7 @@ public class NetworkUtil {
     public static URLConnection openConnection(final URL url, final String login, final String pass, final boolean disableCache, final boolean doConnect, final boolean displayError) {
         if (url == null) {
             if (displayError)
-                LOGGER.severe("NetworkUtil.openConnection(…) error: URL is null !");
+                LOGGER.log(ERROR, "NetworkUtil.openConnection(…) error: URL is null !");
 
             return null;
         }
@@ -823,10 +825,10 @@ public class NetworkUtil {
             if (displayError) {
                 // HTTPS not supported while we have a HTTPS connection to icy web site
                 if (!isHTTPSSupported() && (uc != null) && uc.getURL().toString().toLowerCase().startsWith("https://icy")) {
-                    LOGGER.log(Level.SEVERE, "NetworkUtil.openConnection('" + uc.getURL() + "') error: HTTPS connection not supported.", e);
+                    LOGGER.log(ERROR, "NetworkUtil.openConnection('" + uc.getURL() + "') error: HTTPS connection not supported.", e);
                 }
                 else {
-                    LOGGER.log(Level.SEVERE, "NetworkUtil.openConnection('" + url + "') error.", e);
+                    LOGGER.log(ERROR, "NetworkUtil.openConnection('" + url + "') error.", e);
                 }
             }
 
@@ -914,7 +916,7 @@ public class NetworkUtil {
                 // not ok ?
                 if (huc.getResponseCode() >= 0x400) {
                     if (displayError) {
-                        LOGGER.severe("NetworkUtil.connect('" + huc.getURL() + "' error: " + huc.getResponseMessage());
+                        LOGGER.log(ERROR, "NetworkUtil.connect('" + huc.getURL() + "' error: " + huc.getResponseMessage());
                     }
 
                     return false;
@@ -924,17 +926,17 @@ public class NetworkUtil {
         catch (final Exception e) {
             if (displayError) {
                 if (uc.getURL().getProtocol().equalsIgnoreCase("file"))
-                    LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+                    LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
                 else {
                     if (!hasInternetAccess())
-                        LOGGER.severe("Can't connect to '" + uc.getURL() + "' (no internet connection).");
+                        LOGGER.log(ERROR, "Can't connect to '" + uc.getURL() + "' (no internet connection).");
                     else {
                         // HTTPS not supported while we have a HTTPS connection to icy web site
                         if (!isHTTPSSupported() && uc.getURL().toString().toLowerCase().startsWith("https://icy")) {
-                            LOGGER.log(Level.SEVERE, "NetworkUtil.connect('" + uc.getURL() + "') error: HTTPS connection not supported (see detail below).", e);
+                            LOGGER.log(ERROR, "NetworkUtil.connect('" + uc.getURL() + "') error: HTTPS connection not supported (see detail below).", e);
                         }
                         else {
-                            LOGGER.log(Level.SEVERE, "NetworkUtil.connect('" + uc.getURL() + "' error.", e);
+                            LOGGER.log(ERROR, "NetworkUtil.connect('" + uc.getURL() + "' error.", e);
                         }
                     }
                 }
@@ -956,7 +958,7 @@ public class NetworkUtil {
     public static InputStream getInputStream(final URLConnection uc, final boolean displayError) {
         if (uc == null) {
             if (displayError) {
-                LOGGER.severe("NetworkUtil.getInputStream(URLConnection uc) error: URLConnection object is null !");
+                LOGGER.log(ERROR, "NetworkUtil.getInputStream(URLConnection uc) error: URLConnection object is null !");
             }
 
             return null;
@@ -968,13 +970,13 @@ public class NetworkUtil {
         catch (final IOException e) {
             if (displayError) {
                 if (!hasInternetAccess())
-                    LOGGER.severe("Can't connect to '" + uc.getURL() + "' (no internet connection).");
+                    LOGGER.log(ERROR, "Can't connect to '" + uc.getURL() + "' (no internet connection).");
                     // HTTPS not supported while we have a HTTPS connection to icy web site
                 else if (!isHTTPSSupported() && uc.getURL().toString().toLowerCase().startsWith("https://icy")) {
-                    LOGGER.log(Level.SEVERE, "NetworkUtil.getInputStream('" + uc.getURL() + "') error: HTTPS connection not supported !", e);
+                    LOGGER.log(ERROR, "NetworkUtil.getInputStream('" + uc.getURL() + "') error: HTTPS connection not supported !", e);
                 }
                 else {
-                    LOGGER.log(Level.SEVERE, "NetworkUtil.getInputStream('" + uc.getURL() + "') error.", e);
+                    LOGGER.log(ERROR, "NetworkUtil.getInputStream('" + uc.getURL() + "') error.", e);
                 }
             }
 

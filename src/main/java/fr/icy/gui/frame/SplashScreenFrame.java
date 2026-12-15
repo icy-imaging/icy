@@ -18,18 +18,29 @@
 
 package fr.icy.gui.frame;
 
+import fr.icy.Icy;
 import fr.icy.common.math.Random;
 import fr.icy.common.reflect.ClassUtil;
+import fr.icy.gui.LookAndFeelUtil;
 import fr.icy.io.FileUtil;
 import fr.icy.io.ResourceUtil;
 import fr.icy.model.image.ImageUtil;
 import fr.icy.shared.logging.CustomLevel;
+import fr.icy.system.SystemUtil;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URL;
-import java.util.logging.Level;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.jar.JarInputStream;
 import java.util.logging.Logger;
 
 /**
@@ -44,56 +55,81 @@ public class SplashScreenFrame extends JFrame {
 
     public static class SplashPanel extends JPanel {
         private static final String SPLASH_FOLDER = ResourceUtil.IMAGE_PATH + "splash";
-        private static final int DEFAULT_WIDTH = 960;
-        private static final int DEFAULT_HEIGTH = 300;
+        private static final int DEFAULT_WIDTH = 800; //960;
+        private static final int DEFAULT_HEIGHT = 200; //300;
 
         private BufferedImage image;
 
         public SplashPanel() {
             super(new BorderLayout());
-            /*image = null;
+            image = null;
 
-            String[] files = FileUtil.getFiles(SplashPanel.class.getResource(SPLASH_FOLDER).getFile(), null, false, false, false);
+            final boolean dark = LookAndFeelUtil.isDarkMode();
+            final String resFolder = SPLASH_FOLDER + (dark ? "/dark" : "/light");
 
-            LOGGER.log(CustomLevel.DEBUG, "Loading splashscreen image from " + SPLASH_FOLDER + ". Found " + files.length + " files.");
+            // FIXME: This code does not work when executing from JAR, but works from IDE
+            /*final URL resURL = Icy.class.getResource(resFolder);
+            if (resURL != null) {
+                String[] files = FileUtil.getFiles(resURL.getFile(), null, false, false, false);
 
-            if (files.length > 0)
-                image = ImageUtil.load(files[Random.nextInt(files.length)]);
-            else {
-                try {
-                    files = ClassUtil.getResourcesInPackage(SPLASH_FOLDER, null, true, false, false, false).toArray(new String[0]);
-                    if (files.length > 0) {
-                        final URL url = getClass().getResource("/" + files[Random.nextInt(files.length)]);
-                        if (url != null)
-                            image = ImageUtil.load(url, true);
+                final int size = files.length;
+
+                if (LOGGER.isLoggable(CustomLevel.DEBUG))
+                    LOGGER.log(CustomLevel.DEBUG, "Loading splashscreen image from " + resFolder + ". Found " + size + " files.");
+
+                if (size > 0)
+                    image = ImageUtil.load(files[Random.nextInt(size)]);
+                else {
+                    try {
+                        files = ClassUtil.getResourcesInPackage(resFolder, null, true, false, false, false).toArray(new String[0]);
+                        if (files.length > 0) {
+                            final URL url = getClass().getResource("/" + files[Random.nextInt(files.length)]);
+                            if (url != null)
+                                image = ImageUtil.load(url, true);
+                        }
+                        else {
+                            LOGGER.log(CustomLevel.INFO, "Trying to load without random…");
+                            final URL resFile = Icy.class.getResource(resFolder + "/0.png");
+                            if (resFile != null)
+                                image = ImageUtil.load(resFile);
+                            else LOGGER.log(CustomLevel.WARNING, "Cannot load splashscreen image from " + resFolder);
+                        }
+                    }
+                    catch (final Exception e) {
+                        if (LOGGER.isLoggable(CustomLevel.WARNING))
+                            LOGGER.log(CustomLevel.WARNING, "Cannot load splashscreen image.", e);
                     }
                 }
-                catch (final Exception e) {
-                    LOGGER.log(CustomLevel.WARNING, "Cannot load splashscreen image.", e);
-                }
             }
+            else {
+                LOGGER.log(CustomLevel.WARNING, "Cannot open resource folder " + resFolder);
+            }*/
+
+            final URL resFile = Icy.class.getResource(resFolder + "/" + Random.nextInt(2) + ".png");
+            if (resFile != null)
+                image = ImageUtil.load(resFile);
+            else LOGGER.log(CustomLevel.WARNING, "Cannot load splashscreen image from " + resFolder);
 
             if (image != null)
-                setPreferredSize(new Dimension(image.getWidth(), image.getHeight()));
+                setPreferredSize(new Dimension(image.getWidth(), image.getHeight() + 15));
             else
-                setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_HEIGTH));*/
+                setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_HEIGHT + 15));
 
-            setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_HEIGTH));
-            JLabel root = new JLabel("Loading extensions, please wait…");
-            add(root, BorderLayout.CENTER);
-
-            /*JProgressBar pb = new JProgressBar(0, 100);
+            final JProgressBar pb = new JProgressBar(0, 100);
+            pb.setPreferredSize(new Dimension(DEFAULT_WIDTH, 15));
             pb.setIndeterminate(true);
-            add(pb, BorderLayout.SOUTH);*/
+            pb.setString("Loading extensions, please wait…");
+            pb.setStringPainted(true);
+            add(pb, BorderLayout.SOUTH);
         }
 
-        /*@Override
+        @Override
         public void paint(final Graphics g) {
             super.paint(g);
 
-            //if (image != null)
-                //g.drawImage(image, 0, 0, this);
-        }*/
+            if (image != null)
+                g.drawImage(image, 0, 0, this);
+        }
     }
 
     public SplashScreenFrame() {

@@ -27,8 +27,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.util.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Reads the class bytes from jar files and other resources using
@@ -148,12 +149,12 @@ public class JarClassLoader extends AbstractClassLoader {
      * JCL
      */
     public void unloadClass(final String className) {
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Unloading class " + className);
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Unloading class " + className);
 
         if (loadedClasses.containsKey(className)) {
-            if (LOGGER.isLoggable(Level.FINEST))
-                LOGGER.finest("Removing loaded class " + className);
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Removing loaded class " + className);
             loadedClasses.remove(className);
             try {
                 classpathResources.unload(formatClassName(className));
@@ -211,8 +212,8 @@ public class JarClassLoader extends AbstractClassLoader {
 
             result = loadedClasses.get(className);
             if (result != null) {
-                if (LOGGER.isLoggable(Level.FINEST))
-                    LOGGER.finest("Returning local loaded class [" + className + "] from cache");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning local loaded class [" + className + "] from cache");
                 return result;
             }
 
@@ -250,8 +251,8 @@ public class JarClassLoader extends AbstractClassLoader {
                 resolveClass(result);
 
             loadedClasses.put(className, result);
-            if (LOGGER.isLoggable(Level.FINEST))
-                LOGGER.finest("Return new local loaded class " + className);
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Return new local loaded class " + className);
 
             return result;
         }
@@ -262,15 +263,14 @@ public class JarClassLoader extends AbstractClassLoader {
                 final byte[] arr = classpathResources.getResourceContent(name);
 
                 if (arr != null) {
-                    if (LOGGER.isLoggable(Level.FINEST))
-                        LOGGER.finest("Returning newly loaded resource " + name);
+                    if (LOGGER.isLoggable(TRACE))
+                        LOGGER.log(TRACE, "Returning newly loaded resource " + name);
 
                     return new ByteArrayInputStream(arr);
                 }
             }
             catch (final IOException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to get resource as stream.", e);
+                LOGGER.log(ERROR, "Unable to get resource as stream.", e);
             }
 
             return null;
@@ -281,8 +281,8 @@ public class JarClassLoader extends AbstractClassLoader {
             final URL url = classpathResources.getResource(name);
 
             if (url != null) {
-                if (LOGGER.isLoggable(Level.FINEST))
-                    LOGGER.finest("Returning newly loaded resource " + name);
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning newly loaded resource " + name);
 
                 return url;
             }

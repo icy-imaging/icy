@@ -35,6 +35,7 @@ import fr.icy.model.OMEUtil;
 import fr.icy.model.image.IcyBufferedImage;
 import fr.icy.model.sequence.MetaDataUtil;
 import fr.icy.model.sequence.SequenceIdImporter;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.thread.ThreadUtil;
 import ome.xml.meta.OMEXMLMetadata;
 import org.jspecify.annotations.NonNull;
@@ -47,7 +48,6 @@ import java.io.IOException;
 import java.nio.channels.ClosedByInterruptException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -707,7 +707,7 @@ public class LoaderOptionPanel extends JPanel {
                 // no need to do more here…
             }
             catch (final Throwable t) {
-                LOGGER.log(Level.SEVERE, "Error while updating preview.", t);
+                LOGGER.log(CustomLevel.ERROR, "Error while updating preview.", t);
             }
         }
     }

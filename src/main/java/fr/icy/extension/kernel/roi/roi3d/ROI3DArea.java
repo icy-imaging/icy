@@ -48,8 +48,9 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * 3D Area ROI.
@@ -377,7 +378,7 @@ public class ROI3DArea extends ROI3DStack<ROI2DArea> {
                 rebuildVtkObjects();
             }
             catch (final IllegalArgumentException e) {
-                LOGGER.log(Level.SEVERE, "Couldn't rebuild VTK objects.", e);
+                LOGGER.log(ERROR, "Couldn't rebuild VTK objects.", e);
             }
             catch (final InterruptedException ie) {
                 // ignore

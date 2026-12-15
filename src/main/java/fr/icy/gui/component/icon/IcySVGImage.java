@@ -34,8 +34,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * BufferedImage from SVG content.
@@ -96,7 +97,8 @@ public final class IcySVGImage extends BufferedImage {
                 getGraphics().drawImage(temp, 0, 0, null);
         }
         catch (final Exception e) {
-            LOGGER.log(Level.WARNING, "Can't create SVG image from SVG content", e);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Can't create SVG image from SVG content", e);
         }
     }
 

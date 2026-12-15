@@ -33,6 +33,8 @@ import java.util.ArrayList;
 import java.util.Objects;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -128,7 +130,8 @@ public class Updater {
      */
     public static ArrayList<ElementDescriptor> getLocalElements() {
         // get local elements from XML file
-        LOGGER.config("Loading local elements");
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, "Loading local elements");
         final ArrayList<ElementDescriptor> result = loadElementsFromXML(FileUtil.APPLICATION_DIRECTORY + FileUtil.separator + VERSION_NAME);
 
         // validate elements
@@ -141,7 +144,8 @@ public class Updater {
      * Get the list of online elements (online update.xml file)
      */
     public static ArrayList<ElementDescriptor> getOnlineElements() {
-        LOGGER.config("Loading online elements");
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, "Loading online elements");
         return loadElementsFromXML(UPDATE_DIRECTORY + FileUtil.separator + UPDATE_NAME);
     }
 
@@ -198,7 +202,8 @@ public class Updater {
     }
 
     public static ArrayList<ElementDescriptor> loadElementsFromXML(final String path) {
-        LOGGER.config("Loading elements from " + path);
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, "Loading elements from " + path);
         final ArrayList<ElementDescriptor> result = new ArrayList<>();
 
         final Document document = XMLUtil.loadDocument(path, true);
@@ -420,7 +425,7 @@ public class Updater {
         // backup file
         if (!backup(localPath)) {
             // backup failed
-            LOGGER.severe("Updater.udpateFile(" + localPath + ") failed.");
+            LOGGER.log(ERROR, "Updater.udpateFile(" + localPath + ") failed.");
             // System.err.println("Cannot backup file to '" + BACKUP_DIRECTORY + FileUtil.separator
             // + localPath);
             return false;
@@ -429,7 +434,7 @@ public class Updater {
         // move file
         if (!FileUtil.rename(UPDATE_DIRECTORY + FileUtil.separator + localPath, FileUtil.APPLICATION_DIRECTORY + FileUtil.separator + localPath, true)) {
             // move failed
-            LOGGER.severe("Updater.udpateFile('" + localPath + "') failed !");
+            LOGGER.log(ERROR, "Updater.udpateFile('" + localPath + "') failed !");
             // System.err.println("Cannot rename file from '" + UPDATE_DIRECTORY +
             // FileUtil.separator + localPath
             // + "' to '" + localPath + "'");
@@ -466,7 +471,7 @@ public class Updater {
 
             if (!FileUtil.rename(backupPath, finalPath, true)) {
                 // rename failed (FileUtil.rename is already displaying error messages if needed)
-                LOGGER.severe("Updater.restore() cannot restore '" + finalPath + "', you should do it manually.");
+                LOGGER.log(ERROR, "Updater.restore() cannot restore '" + finalPath + "', you should do it manually.");
                 result = false;
             }
         }

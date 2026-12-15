@@ -32,8 +32,9 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Abstract class providing the basic methods to retrieve properties and compute a specific
@@ -69,8 +70,7 @@ public abstract class ROIDescriptor<O> {
                 }
             }
             catch (final Throwable e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to get descriptors.", e);
+                LOGGER.log(ERROR, "Unable to get descriptors.", e);
                 // and send an error report (silent as we don't want a dialog appearing here)
                 IcyExceptionHandler.report(pluginDescriptor, IcyExceptionHandler.getErrorMessage(e, true)); // FIXME: auto-report ?
             }

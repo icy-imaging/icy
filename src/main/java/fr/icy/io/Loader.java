@@ -55,8 +55,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.List;
 import java.util.Map.Entry;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Sequence / Image loader class.
@@ -85,7 +86,7 @@ public class Loader {
         if (t instanceof UnsupportedClassVersionError) {
             if (!warnedImporterPlugins.contains(pluginId)) {
                 // show a specific message in the output console
-                LOGGER.log(Level.SEVERE, "Plugin '" + plugin.getName() + "' " + plugin.getVersion() + " is not compatible with java " + ((int) Math.floor(SystemUtil.getJavaVersionAsNumber())) + ". You need to install a newer version of java to use it.", t);
+                LOGGER.log(ERROR, "Plugin '" + plugin.getName() + "' " + plugin.getVersion() + " is not compatible with java " + ((int) Math.floor(SystemUtil.getJavaVersionAsNumber())) + ". You need to install a newer version of java to use it.", t);
 
                 // add to the list of warned plugins
                 warnedImporterPlugins.add(pluginId);
@@ -94,7 +95,7 @@ public class Loader {
         else {
             if (!reportedImporterPlugins.contains(pluginId)) {
                 // show a message in the output console
-                LOGGER.log(Level.SEVERE, t.getLocalizedMessage(), t);
+                LOGGER.log(ERROR, t.getLocalizedMessage(), t);
                 // and send an error report (silent as we don't want a dialog appearing here)
                 IcyExceptionHandler.report(plugin, IcyExceptionHandler.getErrorMessage(t, true));
 
@@ -932,7 +933,7 @@ public class Loader {
                 message.append("No compatible importer found for the following files:");
                 for (final String path : singlePaths)
                     message.append(path);
-                LOGGER.severe(message.toString());
+                LOGGER.log(ERROR, message.toString());
             }
         }
 
@@ -1021,7 +1022,7 @@ public class Loader {
         }
         catch (final Throwable t) {
             // just show the error
-            LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+            LOGGER.log(ERROR, "Failed to open file(s).", t);
         }
         finally {
             if (loadingFrame != null)
@@ -1197,7 +1198,7 @@ public class Loader {
                     message.append("No compatible importer found for the following files:");
                     for (final String path : singlePaths)
                         message.append(path);
-                    LOGGER.severe(message.toString());
+                    LOGGER.log(ERROR, message.toString());
                 }
             }
         });
@@ -1245,7 +1246,7 @@ public class Loader {
         }
         catch (final Throwable t) {
             // just show the error
-            LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+            LOGGER.log(ERROR, "Failed to open file(s).", t);
         }
         finally {
             if (loadingFrame != null)
@@ -1436,7 +1437,7 @@ public class Loader {
             }
             catch (final Throwable t) {
                 // just show the error
-                LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+                LOGGER.log(ERROR, "Failed to open file(s).", t);
             }
             finally {
                 if (loadingFrame != null)
@@ -1543,7 +1544,7 @@ public class Loader {
             }
             catch (final Throwable t) {
                 // just show the error
-                LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+                LOGGER.log(ERROR, "Failed to open file(s).", t);
             }
             finally {
                 if (loadingFrame != null)
@@ -1653,7 +1654,7 @@ public class Loader {
                     message.append("No compatible importer found for the following files:");
                     for (final String path : singlePaths)
                         message.append(path);
-                    LOGGER.severe(message.toString());
+                    LOGGER.log(ERROR, message.toString());
                 }
             }
         });
@@ -1766,7 +1767,7 @@ public class Loader {
                     selectedSerie = selectSerie(cloneSequenceFileImporter(imp), path, meta, 0);
                 }
                 catch (final Throwable t) {
-                    LOGGER.log(Level.SEVERE, "Opening first series by default…", t);
+                    LOGGER.log(ERROR, "Opening first series by default…", t);
                     selectedSerie = 0;
                 }
 
@@ -1805,7 +1806,7 @@ public class Loader {
             }
 
             // just show the error
-            LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+            LOGGER.log(ERROR, "Failed to open file(s).", t);
 
             return null;
         }
@@ -1921,7 +1922,7 @@ public class Loader {
         }
         catch (final Throwable t) {
             // just show the error
-            LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+            LOGGER.log(ERROR, "Failed to open file(s).", t);
         }
         finally {
             if (loadingFrame != null)
@@ -2124,7 +2125,7 @@ public class Loader {
                 for (final String path : remainingFiles)
                     message.append(path);
 
-                LOGGER.severe(message.toString());
+                LOGGER.log(ERROR, message.toString());
             }
 
             // set default colormaps if none defined
@@ -2139,7 +2140,7 @@ public class Loader {
         }
         catch (final Throwable t) {
             // just show the error
-            LOGGER.log(Level.SEVERE, "Failed to open file(s).", t);
+            LOGGER.log(ERROR, "Failed to open file(s).", t);
         }
         finally {
             if (loadingFrame != null)
@@ -2450,7 +2451,7 @@ public class Loader {
                         selectedSeries = selectSeries(cloneSequenceFileImporter(importer), path, meta, 0, false);
                 }
                 catch (final Throwable t) {
-                    LOGGER.log(Level.SEVERE, "Opening first series by default…", t);
+                    LOGGER.log(ERROR, "Opening first series by default…", t);
                     selectedSeries = new int[]{0};
                 }
 
@@ -2476,7 +2477,7 @@ public class Loader {
                         throw e;
                     }
                     catch (final Throwable t) {
-                        LOGGER.log(Level.SEVERE, "Couldn't open, ignoring this series…", t);
+                        LOGGER.log(ERROR, "Couldn't open, ignoring this series…", t);
                         continue;
                     }
                 }

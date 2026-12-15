@@ -32,8 +32,9 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.Callable;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.ERROR;
 
 /**
  * This class launch plugins and register them to the main application.<br>
@@ -177,7 +178,7 @@ public class PluginLauncher {
                 return result;
             }
             catch (final IllegalAccessException | InstantiationException e) {
-                LOGGER.log(Level.SEVERE, "Cannot start plugin " + plugin.getName() + ".", e);
+                LOGGER.log(ERROR, "Cannot start plugin " + plugin.getName() + ".", e);
                 return null;
             }
         }

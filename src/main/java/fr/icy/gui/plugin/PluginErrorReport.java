@@ -34,8 +34,9 @@ import fr.icy.system.thread.ThreadUtil;
 
 import javax.swing.*;
 import javax.swing.text.BadLocationException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * This class create a report from a plugin crash and ask the
@@ -185,8 +186,7 @@ public class PluginErrorReport {
                 IcyExceptionHandler.report(plugin, devId, frame.getReportMessage());
             }
             catch (final BadLocationException ex) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Error while reporting error.", ex);
+                LOGGER.log(ERROR, "Error while reporting error.", ex);
             }
             finally {
                 progressFrame.close();

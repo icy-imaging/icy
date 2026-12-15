@@ -38,11 +38,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.ERROR;
+import static fr.icy.shared.logging.CustomLevel.WARNING;
+
 /**
- * LookAndFeelUtil class. Use to install all skins used by Icy and helps manipulating UI manager.
+ * LookAndFeelUtil class. Use to install all skins used by Icy and helps manipulate UI manager.
  *
  * @author Thomas Musset
  */
@@ -111,7 +113,8 @@ public final class LookAndFeelUtil {
             }
         }
         catch (final IOException | FontFormatException e) {
-            LOGGER.log(Level.WARNING, "Unable to install default font.", e);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Unable to install default font.", e);
         }
 
         boolean ttfBold = false;
@@ -123,18 +126,20 @@ public final class LookAndFeelUtil {
                 }
             }
             catch (final IOException | FontFormatException e) {
-                LOGGER.log(Level.WARNING, "Unable to install bold font.", e);
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Unable to install bold font.", e);
             }
         }
 
         if (ttfMedium) {
             fontInstalled = true;
-            if (!ttfBold)
-                LOGGER.warning("Bold font not installed. Using only default font.");
+            if (!ttfBold && LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Bold font not installed. Using only default font.");
         }
         else {
             fontInstalled = false;
-            LOGGER.warning("Default font not installed. Some graphical elements will be broken.");
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Default font not installed. Some graphical elements will be broken.");
         }
 
         // Default themes
@@ -358,7 +363,7 @@ public final class LookAndFeelUtil {
                     updateUI();
                 }
                 catch (final Exception e) {
-                    LOGGER.log(Level.SEVERE, "LookAndFeelUtil.setSkin(" + skin.getName() + ") error.", e);
+                    LOGGER.log(ERROR, "LookAndFeelUtil.setSkin(" + skin.getName() + ") error.", e);
                 }
             });
         }
@@ -378,7 +383,7 @@ public final class LookAndFeelUtil {
                         setSkin(skin);
             }
             catch (final Exception e) {
-                LOGGER.log(Level.SEVERE, "LookAndFeelUtil.setSkin(" + skinName + ") error.", e);
+                LOGGER.log(ERROR, "LookAndFeelUtil.setSkin(" + skinName + ") error.", e);
             }
     }
 

@@ -42,8 +42,10 @@ import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.ERROR;
+import static fr.icy.shared.logging.CustomLevel.WARNING;
 
 /**
  * This class is a utility class aim to help in grouping a list of <i>file path</i> representing image to form a complete and valid Sequence.
@@ -1334,7 +1336,7 @@ public class SequenceFileSticher {
             // normally we want the equality here
             if ((mt * mz * mc * my * mx) != size) {
                 // note that this can happen when thread is interrupted so just put a warning here
-                LOGGER.warning("Number of image doesn't match: " + size + " (expected = " + (mt * mz * mc * my * mx) + ")");
+                LOGGER.log(WARNING, "Number of image doesn't match: " + size + " (expected = " + (mt * mz * mc * my * mx) + ")");
             }
 
             // store final sequence dimension
@@ -1579,8 +1581,7 @@ public class SequenceFileSticher {
                 catch (final ExecutionException e) {
                     // display it only once
                     if (!exception) {
-                        if (LOGGER.isLoggable(Level.SEVERE))
-                            LOGGER.log(Level.SEVERE, "Files grouping process failed.", e);
+                        LOGGER.log(ERROR, "Files grouping process failed.", e);
                         exception = true;
                     }
                 }
@@ -1919,8 +1920,7 @@ public class SequenceFileSticher {
             }
             catch (final IOException e) {
                 // error, try next…
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, e.getMessage(), e);
+                LOGGER.log(ERROR, e.getMessage(), e); // TODO: change log message
             }
         }
 
@@ -1982,7 +1982,7 @@ public class SequenceFileSticher {
             if (t instanceof ClosedByInterruptException)
                 throw (ClosedByInterruptException) t;
 
-            LOGGER.log(Level.SEVERE, t.getLocalizedMessage(), t);
+            LOGGER.log(ERROR, t.getLocalizedMessage(), t); // TODO: change log message
             return null;
         }
     }

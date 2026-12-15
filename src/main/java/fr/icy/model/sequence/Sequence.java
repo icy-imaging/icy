@@ -68,8 +68,9 @@ import java.io.IOException;
 import java.util.*;
 import java.util.List;
 import java.util.Map.Entry;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Image sequence object.<br>
@@ -674,8 +675,7 @@ public class Sequence implements SequenceModel, IcyColorModelListener, IcyBuffer
                 Loader.checkOpening(0, getSizeX(), getSizeY(), getSizeC(), getSizeZ(), getSizeT(), getDataType(), "");
             }
             catch (final OutOfMemoryError e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Not enough memory to set sequence data back in memory.", e);
+                LOGGER.log(ERROR, "Not enough memory to set sequence data back in memory.", e);
 
                 //throw new OutOfMemoryError("Not enough memory to set sequence data back in memory.");
                 throw e;
@@ -693,8 +693,7 @@ public class Sequence implements SequenceModel, IcyColorModelListener, IcyBuffer
         }
         catch (final OutOfMemoryError e) {
             // not enough memory to complete the operation --> restore previous state
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Not enough memory. Restoring previous state.", e);
+            LOGGER.log(ERROR, "Not enough memory. Restoring previous state.", e);
 
             for (final IcyBufferedImage image : getAllImage())
                 if (image != null)
@@ -6140,8 +6139,7 @@ public class Sequence implements SequenceModel, IcyColorModelListener, IcyBuffer
             retry++;
         }
 
-        if (LOGGER.isLoggable(Level.SEVERE))
-            LOGGER.log(Level.SEVERE, "Failed to save XML data", exc);
+        LOGGER.log(ERROR, "Failed to save XML data", exc);
 
         return false;
     }

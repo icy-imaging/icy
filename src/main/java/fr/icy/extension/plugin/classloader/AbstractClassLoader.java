@@ -22,8 +22,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.util.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Abstract class loader that can load classes from different resources
@@ -183,7 +184,7 @@ public abstract class AbstractClassLoader extends ClassLoader {
      * System class loader
      */
     class SystemLoader extends ProxyClassLoader {
-        private final Logger logger = Logger.getLogger(SystemLoader.class.getName());
+        private static final Logger LOGGER = Logger.getLogger(SystemLoader.class.getName());
 
         public SystemLoader() {
             super(10);
@@ -207,8 +208,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
                 return null;
             }
 
-            if (logger.isLoggable(Level.FINEST))
-                logger.finest("Returning system class " + className);
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Returning system class " + className);
 
             return result;
         }
@@ -218,8 +219,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final InputStream is = getSystemResourceAsStream(name);
 
             if (is != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning system resource " + name);
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning system resource " + name);
 
                 return is;
             }
@@ -232,8 +233,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final URL url = getSystemResource(name);
 
             if (url != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning system resource " + name);
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning system resource " + name);
 
                 return url;
             }
@@ -246,8 +247,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final Enumeration<URL> urls = getSystemResources(name);
 
             if ((urls != null) && urls.hasMoreElements()) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning system resources " + name);
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning system resources " + name);
 
                 return urls;
             }
@@ -260,7 +261,7 @@ public abstract class AbstractClassLoader extends ClassLoader {
      * Parent class loader
      */
     class ParentLoader extends ProxyClassLoader {
-        private final Logger logger = Logger.getLogger(ParentLoader.class.getName());
+        private static final Logger LOGGER = Logger.getLogger(ParentLoader.class.getName());
 
         public ParentLoader() {
             super(30);
@@ -284,8 +285,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
                 return null;
             }
 
-            if (logger.isLoggable(Level.FINEST))
-                logger.finest("Returning class " + className + " loaded with parent classloader");
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Returning class " + className + " loaded with parent classloader");
 
             return result;
         }
@@ -295,8 +296,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final InputStream is = getParent().getResourceAsStream(name);
 
             if (is != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with parent classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with parent classloader");
 
                 return is;
             }
@@ -308,8 +309,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final URL url = getParent().getResource(name);
 
             if (url != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with parent classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with parent classloader");
 
                 return url;
             }
@@ -322,8 +323,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final Enumeration<URL> urls = getParent().getResources(name);
 
             if ((urls != null) && urls.hasMoreElements()) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with parent classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with parent classloader");
 
                 return urls;
             }
@@ -336,7 +337,7 @@ public abstract class AbstractClassLoader extends ClassLoader {
      * Current class loader
      */
     static class CurrentLoader extends ProxyClassLoader {
-        private final Logger logger = Logger.getLogger(CurrentLoader.class.getName());
+        private static final Logger LOGGER = Logger.getLogger(CurrentLoader.class.getName());
 
         public CurrentLoader() {
             super(20);
@@ -360,8 +361,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
                 return null;
             }
 
-            if (logger.isLoggable(Level.FINEST))
-                logger.finest("Returning class " + className + " loaded with current classloader");
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Returning class " + className + " loaded with current classloader");
 
             return result;
         }
@@ -371,8 +372,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final InputStream is = getClass().getClassLoader().getResourceAsStream(name);
 
             if (is != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with current classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with current classloader");
 
                 return is;
             }
@@ -385,8 +386,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final URL url = getClass().getClassLoader().getResource(name);
 
             if (url != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with current classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with current classloader");
 
                 return url;
             }
@@ -399,8 +400,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final Enumeration<URL> urls = getClass().getClassLoader().getResources(name);
 
             if ((urls != null) && (urls.hasMoreElements())) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resources " + name + " loaded with current classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resources " + name + " loaded with current classloader");
 
                 return urls;
             }
@@ -414,7 +415,7 @@ public abstract class AbstractClassLoader extends ClassLoader {
      * Current class loader
      */
     static class ThreadContextLoader extends ProxyClassLoader {
-        private final Logger logger = Logger.getLogger(ThreadContextLoader.class.getName());
+        private static final Logger LOGGER = Logger.getLogger(ThreadContextLoader.class.getName());
 
         public ThreadContextLoader() {
             super(40);
@@ -437,8 +438,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
                 return null;
             }
 
-            if (logger.isLoggable(Level.FINEST))
-                logger.finest("Returning class " + className + " loaded with thread context classloader");
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Returning class " + className + " loaded with thread context classloader");
 
             return result;
         }
@@ -448,8 +449,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(name);
 
             if (is != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with thread context classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with thread context classloader");
 
                 return is;
             }
@@ -462,8 +463,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final URL url = Thread.currentThread().getContextClassLoader().getResource(name);
 
             if (url != null) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resource " + name + " loaded with thread context classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resource " + name + " loaded with thread context classloader");
 
                 return url;
             }
@@ -476,8 +477,8 @@ public abstract class AbstractClassLoader extends ClassLoader {
             final Enumeration<URL> urls = Thread.currentThread().getContextClassLoader().getResources(name);
 
             if ((urls != null) && (urls.hasMoreElements())) {
-                if (logger.isLoggable(Level.FINEST))
-                    logger.finest("Returning resources " + name + " loaded with thread context classloader");
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "Returning resources " + name + " loaded with thread context classloader");
 
                 return urls;
             }

@@ -29,8 +29,9 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 public final class ExtensionInstaller {
     private static final Logger LOGGER = Logger.getLogger(ExtensionInstaller.class.getName());
@@ -42,7 +43,7 @@ public final class ExtensionInstaller {
 
     public static boolean installExtension(final @NonNull File jar) {
         if (!jar.exists() || !jar.isFile() || !jar.getAbsolutePath().endsWith(".jar")) {
-            LOGGER.severe("File is not a .jar file, cannot install extension.");
+            LOGGER.log(ERROR, "File is not a .jar file, cannot install extension.");
             return false;
         }
 
@@ -79,7 +80,7 @@ public final class ExtensionInstaller {
                 os.write(data);
             }
             catch (final Throwable t) {
-                LOGGER.log(Level.SEVERE, "Unable to write bin file.", t);
+                LOGGER.log(ERROR, "Unable to write bin file.", t);
                 return false;
             }
         }
@@ -108,7 +109,7 @@ public final class ExtensionInstaller {
                 }
             }
             catch (final Throwable t) {
-                LOGGER.log(Level.SEVERE, "Unable to write bin file.", t);
+                LOGGER.log(ERROR, "Unable to write bin file.", t);
                 return false;
             }
         }

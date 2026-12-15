@@ -41,8 +41,9 @@ import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.net.URL;
 import java.util.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Plugin Loader class.<br>
@@ -206,7 +207,7 @@ public final class PluginLoader {
             ClassUtil.findClassNamesInPath(PLUGIN_PATH, PLUGIN_PACKAGE, true, classes);
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, "Error loading plugins.", e);
+            LOGGER.log(ERROR, "Error loading plugins.", e);
         }
 
         for (final String className : classes) {
@@ -230,11 +231,11 @@ public final class PluginLoader {
             catch (final NoClassDefFoundError e) {
                 // fatal error
                 final String message = "Class '" + className + "' cannot be loaded: Required class '" + ClassUtil.getQualifiedNameFromPath(e.getLocalizedMessage()) + "' not found.";
-                LOGGER.log(Level.SEVERE, message, e);
+                LOGGER.log(ERROR, message, e);
             }
             catch (final UnsupportedClassVersionError e) {
                 // java version error (here we just notify in the console)
-                LOGGER.log(Level.SEVERE, NEWER_JAVA_REQUIRED + " for class '" + className + "' (discarded).", e);
+                LOGGER.log(ERROR, NEWER_JAVA_REQUIRED + " for class '" + className + "' (discarded).", e);
             }
             catch (final ClassCastException e) {
                 // ignore ClassCastException (for classes that don't extend Plugin)
@@ -244,7 +245,7 @@ public final class PluginLoader {
             }
             catch (final Error | Exception e) {
                 // fatal error
-                LOGGER.log(Level.SEVERE, "Class '" + className + "' is discarded.", e);
+                LOGGER.log(ERROR, "Class '" + className + "' is discarded.", e);
             }
         }
 

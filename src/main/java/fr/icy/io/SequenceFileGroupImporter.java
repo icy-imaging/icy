@@ -49,8 +49,9 @@ import java.io.IOException;
 import java.nio.channels.ClosedByInterruptException;
 import java.util.*;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Special importer able to group a list of path ({@link SequenceFileGroup}) to build a single Sequence out of it.<br>
@@ -204,7 +205,7 @@ public class SequenceFileGroupImporter extends AbstractImageProvider implements 
         }
         catch (final Exception e) {
             // should not prevent from opening
-            LOGGER.log(Level.SEVERE, "Unable to close importers.", e);
+            LOGGER.log(ERROR, "Unable to close importers.", e);
         }
 
         // can't open null group
@@ -682,7 +683,7 @@ public class SequenceFileGroupImporter extends AbstractImageProvider implements 
     private @Nullable Object getPixelsInternal(final SequencePosition pos, final int series, final int resolution, final Rectangle region, final int z, final int t, final int c) throws Exception {
         if (pos == null) {
             final SequenceType bt = currentGroup.ident.baseType;
-            LOGGER.severe("SequenceIdGroupImporter.getPixelsInternal: no image for tile [" + (region.x / bt.sizeX) + "," + (region.y / bt.sizeY) + "] !");
+            LOGGER.log(ERROR, "SequenceIdGroupImporter.getPixelsInternal: no image for tile [" + (region.x / bt.sizeX) + "," + (region.y / bt.sizeY) + "] !");
             return null;
         }
 
@@ -690,7 +691,7 @@ public class SequenceFileGroupImporter extends AbstractImageProvider implements 
         final SequenceFileImporter imp = getImporter(pos.getPath());
 
         if (imp == null) {
-            LOGGER.severe("SequenceIdGroupImporter.getPixelsInternal: cannot get importer for image '" + pos.getPath() + "' !");
+            LOGGER.log(ERROR,  "SequenceIdGroupImporter.getPixelsInternal: cannot get importer for image '" + pos.getPath() + "' !");
             return null;
         }
 
@@ -767,7 +768,7 @@ public class SequenceFileGroupImporter extends AbstractImageProvider implements 
     private @Nullable IcyBufferedImage getImageInternal(final SequencePosition pos, final int series, final int resolution, final Rectangle region, final int z, final int t, final int c) throws Exception {
         if (pos == null) {
             final SequenceType bt = currentGroup.ident.baseType;
-            LOGGER.severe("SequenceIdGroupImporter.getImageInternal: no image for tile [" + (region.x / bt.sizeX) + "," + (region.y / bt.sizeY) + "] !");
+            LOGGER.log(ERROR, "SequenceIdGroupImporter.getImageInternal: no image for tile [" + (region.x / bt.sizeX) + "," + (region.y / bt.sizeY) + "] !");
             return null;
         }
 
@@ -775,7 +776,7 @@ public class SequenceFileGroupImporter extends AbstractImageProvider implements 
         final SequenceFileImporter imp = getImporter(pos.getPath());
 
         if (imp == null) {
-            LOGGER.severe("SequenceIdGroupImporter.getImageInternal: cannot get importer for image '" + pos.getPath() + "' !");
+            LOGGER.log(ERROR, "SequenceIdGroupImporter.getImageInternal: cannot get importer for image '" + pos.getPath() + "' !");
             return null;
         }
 
@@ -925,7 +926,7 @@ public class SequenceFileGroupImporter extends AbstractImageProvider implements 
 
         if (imp == null) {
             // should not happen
-            LOGGER.severe("SequenceIdGroupImporter.getThumbnail: cannot find importer…");
+            LOGGER.log(ERROR, "SequenceIdGroupImporter.getThumbnail: cannot find importer…");
             return null;
         }
 

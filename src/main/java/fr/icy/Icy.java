@@ -19,7 +19,6 @@
 package fr.icy;
 
 import fr.icy.common.Version;
-import fr.icy.common.collection.CollectionUtil;
 import fr.icy.common.math.UnitUtil;
 import fr.icy.common.string.StringUtil;
 import fr.icy.extension.ExtensionLoader;
@@ -38,7 +37,6 @@ import fr.icy.gui.frame.IcyExternalFrame;
 import fr.icy.gui.frame.NewVersionFrame;
 import fr.icy.gui.frame.SplashScreenFrame;
 import fr.icy.gui.frame.progress.AnnounceFrame;
-import fr.icy.gui.frame.progress.ProgressFrame;
 import fr.icy.gui.frame.progress.ToolTipFrame;
 import fr.icy.gui.main.MainFrame;
 import fr.icy.gui.main.MainInterface;
@@ -51,7 +49,6 @@ import fr.icy.model.sequence.SequencePrefetcher;
 import fr.icy.network.NetworkUtil;
 import fr.icy.network.update.IcyUpdater;
 import fr.icy.network.update.Updater;
-import fr.icy.shared.logging.CustomLevel;
 import fr.icy.shared.logging.LogConfig;
 import fr.icy.shared.logging.LogManager;
 import fr.icy.system.*;
@@ -66,21 +63,19 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbookFactory;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
-import vtk.vtkNativeLibrary;
-import vtk.vtkVersion;
 
 import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyVetoException;
-import java.io.File;
 import java.io.IOException;
 import java.nio.channels.FileLock;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.logging.Level;
+import java.util.Locale;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * The Icy class serves as the central entry point for the application. It includes various
@@ -94,7 +89,6 @@ import java.util.logging.Logger;
 public final class Icy {
     private static final Logger LOGGER = Logger.getLogger(Icy.class.getName());
 
-    public static final String LIB_PATH = "lib";
     public static final int EXIT_FORCE_DELAY = 3000;
 
     /**
@@ -169,9 +163,9 @@ public final class Icy {
     public static void main(final String[] args) throws IOException {
         LogManager.init(LogConfig.builder()
                 .consoleEnabled(true)
-                .consoleLevel(CustomLevel.DEBUG)
+                .consoleLevel(DEBUG)
                 .logFile("%h/.icy/icy_%g.log")
-                .fileLevel(Level.WARNING)
+                .fileLevel(WARNING)
                 .maxFileBytes(10 * 1024 * 1024)
                 .fileCount(5)
                 .build()
@@ -192,7 +186,8 @@ public final class Icy {
         }
 
         try {
-            LOGGER.info("Initializing…");
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, "Initializing…");
 
             // handle arguments (must be the first thing to do)
             headless = handleAppArgs(args);
@@ -220,7 +215,8 @@ public final class Icy {
                     ThreadUtil.invokeNow(confirmer);
 
                     if (!confirmer.getResult()) {
-                        LOGGER.info("Exiting…");
+                        if (LOGGER.isLoggable(INFO))
+                            LOGGER.log(INFO, "Exiting…");
                         // save preferences
                         IcyPreferences.save();
                         // and quit
@@ -233,27 +229,33 @@ public final class Icy {
             // fix possible IllegalArgumentException on Swing sorting
             //System.setProperty("java.util.Arrays.useLegacyMergeSort", "true");
             // set LOCI debug level (do it immediately as it can quickly show some log messages)
-            //loci.common.DebugTools.enableLogging("ERROR");
-            loci.common.DebugTools.setRootLevel("ERROR");
+            if (loci.common.DebugTools.enableLogging("ERROR") && LOGGER.isLoggable(DEBUG)) {
+                LOGGER.log(DEBUG, "Setting LOCI logging level to ERROR");
+                //loci.common.DebugTools.setRootLevel("ERROR");
+            }
 
             if (!headless) {
-                //LookAndFeelUtil.init();
+                //new Thread(() -> {
+                ThreadUtil.invokeNow(() -> {
+                    LookAndFeelUtil.init();
 
-                // TODO : remove this block
-                if (!headless && !noSplash) {
-                    // prepare splashScreen (ok to create it here as we are not yet in substance laf)
+                    // TODO : remove this block
+                    if (/*!headless && */!noSplash) {
+                        // prepare splashScreen (ok to create it here as we are not yet in substance laf)
 
-                    // It's important to initialize AWT now (with InvokeNow(…) for instance) to avoid
-                    // the JVM deadlock bug (id: 5104239). It happen when the AWT thread is initialized
-                    // while others threads load some new library with ClassLoader.loadLibrary
+                        // It's important to initialize AWT now (with InvokeNow(…) for instance) to avoid
+                        // the JVM deadlock bug (id: 5104239). It happen when the AWT thread is initialized
+                        // while others threads load some new library with ClassLoader.loadLibrary
 
-                    // display splash NOW (don't use ThreadUtil as headless is still false here)
-                    SwingUtilities.invokeAndWait(() -> {
+                        // display splash NOW (don't use ThreadUtil as headless is still false here)
+                        //SwingUtilities.invokeLater(() -> {
                         // display splash screen
                         splashScreen = new SplashScreenFrame();
-                        //splashScreen.setVisible(true);
-                    });
-                }
+                        splashScreen.setVisible(true);
+                        //});
+                    }
+                });
+                //}).start();
             }
 
             // fast start
@@ -261,83 +263,122 @@ public final class Icy {
             // TODO I don't know what is supposed to do, it just check if the cache is null, it does not init EhCache
             //new Thread(ImageCache::isInit, "Initializer: Cache").start();
 
+            final ExtensionLoader.ExtensionLoaderListener handler = new ExtensionLoader.ExtensionLoaderListener() {
+                @Override
+                public void extensionLoaderChanged(final ExtensionLoader.ExtensionLoaderEvent e) {
+                    ExtensionLoader.removeListener(this);
+
+                    // build main interface
+                    if (!SystemUtil.isHeadLess()) {
+                        ToolTipManager.sharedInstance().setInitialDelay(10);
+
+                        // do it on AWT thread NOW as this is what we want first
+                        ThreadUtil.invokeNow(() -> {
+                            try {
+                                // init Look And Feel (need mainInterface instance)
+                                //LookAndFeelUtil.init();
+
+                                mainInterface = new MainInterfaceGui();
+                                // init need "mainInterface" variable to be initialized
+                                getMainInterface().init();
+                            }
+                            catch (final Throwable t) {
+                                // any error here is fatal
+                                fatalError(t, false);
+                            }
+                        });
+
+                        // initialize OSX specific GUI stuff
+                        if (SystemUtil.isMac())
+                            AppleUtil.init();
+                    }
+                    else {
+                        if (ExtensionLoader.getExtensions().isEmpty()) {
+                            LOGGER.log(ERROR, "No extensions were found. Exiting…");
+                            exit(false);
+                        }
+
+                        mainInterface = new MainInterfaceBatch();
+                        // simple main interface init
+                        getMainInterface().init();
+                    }
+
+                    // TODO : remove this block
+                    // splash screen initialized --> hide it
+                    if (splashScreen != null) {
+                        // then do less important stuff later
+                        SwingUtilities.invokeLater(() -> {
+                            // we can now hide splash as we have interface
+                            splashScreen.dispose();
+                            splashScreen = null;
+                        });
+                    }
+
+                    // initialize action manager
+                    if (!SystemUtil.isHeadLess())
+                        ActionManager.init();
+
+                    // changed version ?
+                    if (!ApplicationPreferences.getVersion().equals(Icy.VERSION)) {
+                        // not headless ?
+                        if (!SystemUtil.isHeadLess()) {
+                            // display the new version information
+                            final String changeLog = Icy.getChangeLog();
+
+                            // show the new version frame
+                            if (!StringUtil.isEmpty(changeLog)) {
+                                ThreadUtil.invokeNow(() -> {
+                                    new NewVersionFrame(Icy.getChangeLog());
+                                });
+                            }
+                        }
+
+                        // force check update for the new version
+                        GeneralPreferences.setLastUpdateCheckTime(0);
+                    }
+
+                    if (!ExtensionLoader.isLoading() && ExtensionLoader.getExtensions().isEmpty()) {
+                        LOGGER.log(ERROR, "No extensions were found. You will not be able to use Icy properly.");
+                        if (!SystemUtil.isHeadLess())
+                            JOptionPane.showMessageDialog(getMainInterface().getMainFrame(), new String[]{"No extensions were found.", "You will not be able to use Icy properly."}, "No extension found", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            };
+            ExtensionLoader.addListener(handler);
+
             // initialize network (need preferences init)
             new Thread(NetworkUtil::init, "Initializer: Network").start();
 
-            ExtensionLoader.reloadAsync();
+            ThreadUtil.invokeNow(ExtensionLoader::reloadAsync);
+            //SwingUtilities.invokeLater(ExtensionLoader::reloadAsync);
             //new Thread(ExtensionLoader::reloadAsync, "Initializer: Extensions").start();
 
             WorkbookFactory.addProvider(new HSSFWorkbookFactory());
             WorkbookFactory.addProvider(new XSSFWorkbookFactory());
-
-            // build main interface
-            if (headless)
-                mainInterface = new MainInterfaceBatch();
-            else
-                mainInterface = new MainInterfaceGui();
         }
         catch (final Throwable t) {
             // any error at this point is fatal
             fatalError(t, headless);
         }
 
-        if (!headless) {
-            ToolTipManager.sharedInstance().setInitialDelay(10);
-
-            // do it on AWT thread NOW as this is what we want first
-            ThreadUtil.invokeNow(() -> {
-                try {
-                    // init Look And Feel (need mainInterface instance)
-                    LookAndFeelUtil.init();
-
-                    // init need "mainInterface" variable to be initialized
-                    getMainInterface().init();
-                }
-                catch (final Throwable t) {
-                    // any error here is fatal
-                    fatalError(t, false);
-                }
-            });
-
-            // initialize OSX specific GUI stuff
-            if (SystemUtil.isMac())
-                AppleUtil.init();
-        }
-        else {
-            if (ExtensionLoader.getExtensions().isEmpty()) {
-                LOGGER.severe("No extensions were found. Exiting…");
-                exit(false);
-            }
-
-            // simple main interface init
-            getMainInterface().init();
-        }
-
-        // TODO : remove this block
-        // splash screen initialized --> hide it
-        if (splashScreen != null) {
-            // then do less important stuff later
-            SwingUtilities.invokeLater(() -> {
-                // we can now hide splash as we have interface
-                splashScreen.dispose();
-                splashScreen = null;
-            });
-        }
 
         // initialize exception handler
         IcyExceptionHandler.init();
 
-        // show general informations
-        LOGGER.info(String.format("%s %s (%d bit)", SystemUtil.getJavaName(), SystemUtil.getJavaVersion(), SystemUtil.getJavaArchDataModel()));
-        LOGGER.info(String.format("Running on %s %s (%s)", SystemUtil.getOSName(), SystemUtil.getOSVersion(), SystemUtil.getOSArch()));
-        LOGGER.info(String.format("System total memory: %s", UnitUtil.getBytesString(SystemUtil.getTotalMemory())));
-        LOGGER.info(String.format("System available memory: %s", UnitUtil.getBytesString(SystemUtil.getFreeMemory())));
-        LOGGER.info(String.format("Max Java memory: %s", UnitUtil.getBytesString(SystemUtil.getJavaMaxMemory())));
-        if (LOGGER.isLoggable(CustomLevel.DEBUG))
-            LOGGER.log(CustomLevel.DEBUG, String.format("Multi-Release JDK version: %d", MRJUtil.getBaseJDKVersion()));
+        // show general information
+        if (LOGGER.isLoggable(INFO)) {
+            LOGGER.log(INFO, String.format("%s %s (%d bit)", SystemUtil.getJavaName(), SystemUtil.getJavaVersion(), SystemUtil.getJavaArchDataModel()));
+            LOGGER.log(INFO, String.format("Running on %s %s (%s)", SystemUtil.getOSName(), SystemUtil.getOSVersion(), SystemUtil.getOSArch()));
+            LOGGER.log(INFO, String.format("System total memory: %s", UnitUtil.getBytesString(SystemUtil.getTotalMemory())));
+            LOGGER.log(INFO, String.format("System available memory: %s", UnitUtil.getBytesString(SystemUtil.getFreeMemory())));
+            LOGGER.log(INFO, String.format("Max Java memory: %s", UnitUtil.getBytesString(SystemUtil.getJavaMaxMemory())));
+            if (headless)
+                LOGGER.log(INFO, "Headless mode");
+        }
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, String.format("Multi-Release JDK version: %d", MRJUtil.getBaseJDKVersion()));
 
-        if (headless)
-            LOGGER.info("Headless mode");
+
 
         // prepare native library files (need preferences init)
         //new Thread(Icy::nativeLibrariesInit, "Initializer: VTK").start();
@@ -345,34 +386,11 @@ public final class Icy {
 
         // image cache disabled from command line ?
         if (isCacheDisabled())
-            LOGGER.info("Image cache is disabled.");
-
-            // virtual mode enabled ? --> initialize image cache
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, "Image cache is disabled.");
+        // virtual mode enabled ? --> initialize image cache
         else if (GeneralPreferences.getVirtualMode())
             ImageCache.init(ApplicationPreferences.getCacheMemoryMB(), ApplicationPreferences.getCachePath());
-
-        // initialize action manager
-        if (!headless)
-            ActionManager.init();
-
-        // changed version ?
-        if (!ApplicationPreferences.getVersion().equals(Icy.VERSION)) {
-            // not headless ?
-            if (!headless) {
-                // display the new version information
-                final String changeLog = Icy.getChangeLog();
-
-                // show the new version frame
-                if (!StringUtil.isEmpty(changeLog)) {
-                    ThreadUtil.invokeNow(() -> {
-                        new NewVersionFrame(Icy.getChangeLog());
-                    });
-                }
-            }
-
-            // force check update for the new version
-            GeneralPreferences.setLastUpdateCheckTime(0);
-        }
 
         final long currentTime = System.currentTimeMillis();
         final long halfDayInterval = 1000 * 60 * 60 * 12;
@@ -394,20 +412,13 @@ public final class Icy {
         // update version info
         ApplicationPreferences.setVersion(Icy.VERSION);
         // set LOCI debug level
-        loci.common.DebugTools.enableLogging("ERROR");
+        //loci.common.DebugTools.enableLogging("ERROR");
         // set OGL debug level
         SystemUtil.setProperty("jogl.verbose", "FALSE");
         SystemUtil.setProperty("jogl.debug", "FALSE");
 
-        if (LOGGER.isLoggable(CustomLevel.INFO))
-            LOGGER.log(CustomLevel.INFO, String.format("Icy v%s started", VERSION.toShortString()));
-
-        if (ExtensionLoader.getExtensions().isEmpty()) {
-            LOGGER.log(CustomLevel.ERROR, "No extensions were found. You will not be able to use Icy properly.");
-            if (!headless)
-                JOptionPane.showMessageDialog(getMainInterface().getMainFrame(), new String[]{"No extensions were found.", "You will not be able to use Icy properly."}, "No extension found", JOptionPane.ERROR_MESSAGE);
-        }
-
+        if (LOGGER.isLoggable(INFO))
+            LOGGER.log(INFO, String.format("Icy v%s started", VERSION.toShortString()));
 
         checkParameters();
 
@@ -425,9 +436,9 @@ public final class Icy {
             final PluginDescriptor plugin = ExtensionLoader.getPlugin(startupPluginName);
 
             if (plugin == null) {
-                LOGGER.severe(String.format("Could not launch plugin '%s': the plugin was not found.", startupPluginName));
-                LOGGER.severe("Be sure you correctly wrote the complete class name and respected the case.");
-                LOGGER.severe("Ex: plugins.mydevid.analysis.MyPluginClass");
+                LOGGER.log(ERROR, String.format("Could not launch plugin '%s': the plugin was not found.", startupPluginName));
+                LOGGER.log(ERROR, "Be sure you correctly wrote the complete class name and respected the case.");
+                LOGGER.log(ERROR, "Ex: plugins.mydevid.analysis.MyPluginClass");
             }
             else
                 startupPlugin = PluginLauncher.start(plugin);
@@ -440,6 +451,9 @@ public final class Icy {
 
     private static boolean handleAppArgs(final String @NonNull [] args) {
         final List<String> pluginArgsList = new ArrayList<>();
+
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, "Handling application arguments: " + Arrays.toString(args));
 
         startupImage = null;
         startupPluginName = null;
@@ -475,7 +489,8 @@ public final class Icy {
             else if (arg.equalsIgnoreCase("--execute") || arg.equalsIgnoreCase("-x"))
                 execute = true;
             else if (arg.trim().equalsIgnoreCase(Updater.ARG_UPDATE) || arg.trim().equalsIgnoreCase(Updater.ARG_NOSTART))
-                LOGGER.severe("Wrong parameter: " + arg);
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Wrong parameter: " + arg);
                 // assume image name ?
             else if (!arg.trim().isBlank())
                 startupImage = arg;
@@ -492,7 +507,8 @@ public final class Icy {
         if ((ApplicationPreferences.getMaxMemoryMB() <= 128) && (ApplicationPreferences.getMaxMemoryMBLimit() > 256)) {
             final String text = "Your maximum memory setting is low, you should increase it in Preferences.";
 
-            LOGGER.warning(text);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, text);
 
             if (!Icy.getMainInterface().isHeadLess())
                 new ToolTipFrame("<html>" + text + "</html>", 15, "lowMemoryTip");
@@ -560,7 +576,7 @@ public final class Icy {
         //splashScreen.dispose();
 
         // show error in console
-        LOGGER.log(Level.SEVERE, t.getLocalizedMessage(), t);
+        LOGGER.log(FATAL, "A fatal error occurred while starting Icy.", t);
         // and show error in dialog if not headless
         if (!headless) {
             JOptionPane.showMessageDialog(
@@ -618,7 +634,8 @@ public final class Icy {
 
         if (Icy.getMainInterface().isHeadLess()) {
             // just display this message
-            LOGGER.info(mess);
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, mess);
         }
         else {
             new AnnounceFrame(mess, "Restart Now", () -> {
@@ -633,7 +650,7 @@ public final class Icy {
      * Shows a confirmation dialog if setting requires it or if it's unsafe to exit now.
      */
     public static boolean canExit(final boolean showConfirm) {
-        // we first check if externals listeners allow existing
+        // we first check if externals listeners allow exiting
         if (!getMainInterface().canExitExternal())
             return false;
 
@@ -685,7 +702,8 @@ public final class Icy {
             // mark the application as exiting
             exiting = true;
 
-            LOGGER.info("Exiting…");
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, "Exiting…");
 
             // get main frame
             final MainFrame mainFrame = Icy.getMainInterface().getMainFrame();
@@ -801,7 +819,8 @@ public final class Icy {
             if (doUpdate || restart)
                 IcyUpdater.launchUpdater(doUpdate, restart);
 
-            LOGGER.info("Done.");
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, "Done.");
 
             // good exit
             System.exit(0);
@@ -919,74 +938,8 @@ public final class Icy {
         return "";
     }
 
-    // TODO remove this code as it should be managed outside Icy, and natives libraries should not be included with Icy by default
-    private static boolean copyLibraries(final @NonNull String libName) {
-        final File newFolder = new File(UserUtil.getIcyLibrariesDirectory(), libName);
-        final File oldFolder = new File("." + File.separator + "lib" + File.separator + SystemUtil.getOSArchIdString() + File.separator + libName);
-
-        // Checking old folder before coying
-        if (!oldFolder.exists()) {
-            LOGGER.severe("Could not find old " + libName + " folder. Abort copying!");
-            return false;
-        }
-        final File[] oldLibs = oldFolder.listFiles();
-        if (oldLibs == null || oldLibs.length == 0) {
-            LOGGER.severe("Could not find old " + libName + " libraries. Abort copying!");
-            return false;
-        }
-
-        // Create new folder
-        if (!newFolder.exists()) {
-            if (newFolder.mkdirs()) {
-                LOGGER.config("Created " + libName + " folder. Start copying.");
-            }
-            else {
-                LOGGER.severe("Could not create " + libName + " folder. Abort loading!");
-                return false;
-            }
-        }
-
-        // Start copying
-        for (final File oldLib : oldLibs) {
-            LOGGER.config("Copying old " + libName + " library: " + oldLib.getName());
-            try {
-                // Replace files
-                Files.copy(oldLib.toPath(), new File(newFolder, oldLib.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
-            catch (final IOException e) {
-                LOGGER.log(Level.SEVERE, "Could not copy old " + libName + " library: " + oldLib.getName(), e);
-                //return false;
-            }
-        }
-
-        final File[] newLibs = newFolder.listFiles();
-        if (newLibs != null && oldLibs.length == newLibs.length) {
-            LOGGER.info("Successfully copied " + newLibs.length + " " + libName + " library files.");
-            return true;
-        }
-        else {
-            LOGGER.severe("An error occurred while copying " + libName + " libraries. Abort loading!");
-            return false;
-        }
-    }
-
     static void nativeLibrariesInit() {
-        // build the local native library path
-        //final String libPath = LIB_PATH + FileUtil.separator + SystemUtil.getOSArchIdString();
-        //final File libPathFile = new File(libPath);
-        /*final File libPathFile = new File(UserUtil.getIcyHomeDirectory(), "libraries");
-
-        if (!libPathFile.exists()) {
-            if (libPathFile.mkdirs())
-                IcyLogger.info(Icy.class, "Created libraries directory.");
-            else {
-                IcyLogger.error(Icy.class, "Could not create libraries directory. Abort loading!");
-                return;
-            }
-        }*/
-
-        // load native libraries
-        //loadVtkLibrary(libPathFile);
+        // VTK for 3D rendering
         loadVTK();
 
         // disable native lib support for JAI as we don't provide them
@@ -994,146 +947,17 @@ public final class Icy {
     }
 
     private static void loadVTK() {
-        LOGGER.log(CustomLevel.INFO, "Loading VTK…");
+        if (LOGGER.isLoggable(INFO))
+            LOGGER.log(INFO, "Loading VTK…");
 
         //try {
-            fr.icy.shared.vtk.Loader.init();
-            //vtkLibraryLoaded = true;
-            //LOGGER.info("VTK library loaded.");
+        fr.icy.shared.vtk.Loader.init();
+        //vtkLibraryLoaded = true;
+        //LOGGER.log(INFO, "VTK library loaded.");
         //}
         //catch (final Throwable t) {
-            //vtkLibraryLoaded = false;
-            //LOGGER.log(CustomLevel.ERROR, "Could not initialize VTK.", t);
+        //vtkLibraryLoaded = false;
+        //LOGGER.log(ERROR, "Could not initialize VTK.", t);
         //}
-    }
-
-    @Deprecated(forRemoval = true)
-    private static void loadVtkLibrary(final File libPathFile) {
-        LOGGER.info("Loading VTK…");
-        final File vtkFolder = new File(libPathFile, "vtk");
-        if (!vtkFolder.exists())
-            if (!copyLibraries("vtk"))
-                return;
-
-        final String vtkLibPath = FileUtil.getGenericPath(vtkFolder.getAbsolutePath());
-
-        // we load it directly from inner lib path if possible
-        System.setProperty("vtk.lib.dir", vtkLibPath);
-
-        vtkLibraryLoaded = false;
-        try {
-            final Set<String> nativeLibraries = new HashSet<>(CollectionUtil.asList(FileUtil.getFiles(vtkLibPath, null, false, true)));
-
-            final Set<String> filesToRemove = new HashSet<>();
-            for (final String path : nativeLibraries) {
-                final String[] split = path.split("\\.");
-                final String extension = split[split.length - 1].toLowerCase(Locale.getDefault());
-                if (!(extension.equals("dylib") || extension.equals("jnilib") || extension.equals("so") || extension.equals("dll") || path.contains(".so."))) {
-                    LOGGER.warning(String.format("Wrong file format for a native library: %s", path));
-                    filesToRemove.add(path);
-                }
-            }
-
-            if (!filesToRemove.isEmpty())
-                nativeLibraries.removeAll(filesToRemove);
-
-            final int numFile = nativeLibraries.size();
-
-            // Show progress, as VTK may take a while to load
-            final ProgressFrame pf = new ProgressFrame("Loading VTK libraries: 0 / " + numFile);
-            pf.notifyProgress(0, numFile);
-
-            int i = 0;
-            boolean load = true;
-            // so we can at least load 1 library at each iteration
-            while (load) {
-                load = false;
-
-                for (final String lib : new ArrayList<>(nativeLibraries)) {
-                    // successfully loaded ? one more iteration
-                    if (loadLibrary(lib)) {
-                        // done
-                        nativeLibraries.remove(lib);
-                        // try another iteration
-                        load = true;
-                        i++;
-                        pf.notifyProgress(i, numFile);
-                        pf.setMessage("Loading VTK libraries: " + i + " / " + numFile);
-                    }
-                }
-            }
-
-            // Close the progress bar, as we do not need it anymore
-            pf.close();
-
-            // still some remaining files not loaded ? --> display a warning and prevent VTK trying to load
-            if (!nativeLibraries.isEmpty()) {
-                for (final String lib : nativeLibraries)
-                    LOGGER.warning(String.format("This VTK library file couldn't be loaded: %s", FileUtil.getFileName(lib)));
-                vtkLibraryLoaded = false;
-            }
-            else
-                vtkLibraryLoaded = true;
-
-            // TODO : fix this ! it consider ready even if there are still libraries that are not loaded !
-            // at least one file was correctly loaded ? --> the library certainly loaded correctly then
-            //if (nativeLibraries.size() < numFile)
-            //vtkLibraryLoaded = true;
-        }
-        catch (final Throwable e1) {
-            LOGGER.log(Level.SEVERE, e1.getLocalizedMessage(), e1);
-        }
-
-        if (vtkLibraryLoaded) {
-            vtkNativeLibrary.DisableOutputWindow(new File(UserUtil.getIcyHomeDirectory(), "vtk.log"));
-            final String vv = new vtkVersion().GetVTKVersion();
-
-            LOGGER.info(String.format("%s %s loaded", "VTK", vv));
-        }
-        else {
-            LOGGER.severe(String.format("%s not loaded", "VTK"));
-        }
-    }
-
-    @Deprecated(forRemoval = true)
-    private static boolean loadLibrary(final String path) {
-        if (FileUtil.exists(path)) {
-            try {
-                System.load(path);
-                return true;
-            }
-            catch (final Throwable t) {
-                // Ignore
-            }
-        }
-
-        return false;
-    }
-
-    @Deprecated(since = "3.0.0")
-    static void nativeLibrariesShutdown() {
-        // build the native local library path
-        final String path = LIB_PATH + FileUtil.separator + SystemUtil.getOSArchIdString();
-        // get file list (we don't want hidden files if any)
-        File[] libraryFiles = FileUtil.getFiles(new File(path), null, true, false, false);
-
-        // remove previous copied files
-        for (final File libraryFile : libraryFiles) {
-            // get file in root directory
-            final File file = new File(libraryFile.getName());
-            // invoke delete on exit if the file exists
-            if (file.exists())
-                file.deleteOnExit();
-        }
-
-        // get file list from temporary native library path
-        libraryFiles = FileUtil.getFiles(new File(SystemUtil.getTempLibraryDirectory()), null, true, false, false);
-
-        // remove previous copied files
-        for (final File libraryFile : libraryFiles) {
-            // delete file
-            if (!FileUtil.delete(libraryFile, false))
-                libraryFile.deleteOnExit();
-        }
     }
 }

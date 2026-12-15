@@ -54,7 +54,7 @@ To install Icy from source code, follow the instructions below:
     ```
 4. run Icy from the newly compiled JAR:
     ```shell
-    java -jar build/icy/icy.jar
+    java -jar target/icy/icy.jar
    ```
    
    > **Note**: It is recommended to allocate at least 4GB of RAM to Icy.<br>

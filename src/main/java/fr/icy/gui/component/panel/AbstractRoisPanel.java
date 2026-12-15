@@ -50,6 +50,7 @@ import fr.icy.model.roi.ROIEvent.ROIEventType;
 import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceEvent;
 import fr.icy.model.sequence.SequenceEvent.SequenceEventSourceType;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.IcyExceptionHandler;
 import fr.icy.system.preferences.XMLPreferences;
 import fr.icy.system.thread.InstanceProcessor;
@@ -77,7 +78,6 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -1736,8 +1736,7 @@ public abstract class AbstractRoisPanel extends ToolbarPanel implements ActiveSe
                 // just interrupt processing thread
             }
             catch (final Throwable t) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Error while computing ROI descriptors.", t);
+                LOGGER.log(CustomLevel.ERROR, "Error while computing ROI descriptors.", t);
             }
         }
 

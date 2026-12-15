@@ -30,8 +30,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.ERROR;
 
 /**
  * @author Stéphane Dallongeville
@@ -160,12 +161,12 @@ public class FileUtil {
                 if (file.createNewFile())
                     return file;
                 else {
-                    LOGGER.severe("Can't create file '" + file.getAbsolutePath() + "'.");
+                    LOGGER.log(ERROR, "Can't create file '" + file.getAbsolutePath() + "'.");
                     return null;
                 }
             }
             catch (final Exception e) {
-                LOGGER.log(Level.SEVERE, "Can't create file '" + file.getAbsolutePath() + "'.", e);
+                LOGGER.log(ERROR, "Can't create file '" + file.getAbsolutePath() + "'.", e);
                 return null;
             }
         }
@@ -241,7 +242,7 @@ public class FileUtil {
                 return (process.waitFor() == 0);
             }
             catch (final InterruptedException e) {
-                LOGGER.log(Level.SEVERE, "FileUtil.createLink(" + path + ", " + target + ") error.", e);
+                LOGGER.log(ERROR, "FileUtil.createLink(" + path + ", " + target + ") error.", e);
                 return false;
             }
         }
@@ -274,7 +275,7 @@ public class FileUtil {
             }
             catch (final Exception e) {
                 if (displayError)
-                    LOGGER.log(Level.SEVERE, "Unable to write into file: " + file.getAbsolutePath() + ".", e);
+                    LOGGER.log(ERROR, "Unable to write into file: " + file.getAbsolutePath() + ".", e);
                 // delete incorrect file
                 //f.delete();
                 delete(f, false);
@@ -501,7 +502,7 @@ public class FileUtil {
                                 "Reason: destination cannot be overwritten.\r\n" +
                                 "Make sure it is not locked by another program (e.g. Eclipse)\r\n" +
                                 "Also check that you have the rights to do this operation.";
-                        LOGGER.severe(message);
+                        LOGGER.log(ERROR, message);
                         return false;
                     }
                 }
@@ -509,7 +510,7 @@ public class FileUtil {
                     final String message = "Cannot rename '" + src.getAbsolutePath() + "' to '" + dst.getAbsolutePath() + "'.\r\n" +
                             "The destination already exists.\r\n" +
                             "Use the 'force' flag to force the operation.";
-                    LOGGER.severe(message);
+                    LOGGER.log(ERROR, message);
                     return false;
                 }
             }
@@ -541,7 +542,7 @@ public class FileUtil {
 
             if (!done) {
                 final String message = "Cannot rename '" + src.getAbsolutePath() + "' to '" + dst.getAbsolutePath() + "'.\r\nCheck that the source file is not locked.";
-                LOGGER.severe(message);
+                LOGGER.log(ERROR, message);
                 return false;
             }
 
@@ -550,7 +551,7 @@ public class FileUtil {
 
         // missing input file
         final String message = "Cannot rename '" + src.getAbsolutePath() + "' to '" + dst.getAbsolutePath() + "'.\r\nInput file '" + src.getAbsolutePath() + "' not found !";
-        LOGGER.severe(message);
+        LOGGER.log(ERROR, message);
         return false;
     }
 
@@ -621,7 +622,7 @@ public class FileUtil {
                                 "Reason : destination cannot be overwritten.\r\n" +
                                 "Make sure it is not locked by another program (e.g. Eclipse).\r\n" +
                                 "Also check that you have the rights to do this operation.";
-                        LOGGER.severe(message);
+                        LOGGER.log(ERROR, message);
                         return false;
                     }
                 }
@@ -629,7 +630,7 @@ public class FileUtil {
                     final String message = "Cannot copy '" + src.getAbsolutePath() + "' to '" + dst.getAbsolutePath() + "'.\r\n" +
                             "The destination already exists.\r\n" +
                             "Use the 'force' flag to force file copy.";
-                    LOGGER.severe(message);
+                    LOGGER.log(ERROR, message);
                     return false;
                 }
             }
@@ -661,23 +662,23 @@ public class FileUtil {
 
                 // error while executing command
                 if ((res != 0)) {
-                    LOGGER.severe("FileUtil.copy(…) error while creating link '" + src.getPath() + "' to '" + dst.getPath() + "'.");
+                    LOGGER.log(ERROR, "FileUtil.copy(…) error while creating link '" + src.getPath() + "' to '" + dst.getPath() + "'.");
 
                     if (process != null) {
                         // get error output and redirect it
                         final BufferedReader stderr = new BufferedReader(new InputStreamReader(process.getErrorStream()));
 
                         try {
-                            LOGGER.severe(stderr.readLine());
+                            LOGGER.log(ERROR, stderr.readLine());
                             if (stderr.ready())
-                                LOGGER.severe(stderr.readLine());
+                                LOGGER.log(ERROR, stderr.readLine());
                         }
                         catch (final IOException e) {
                             // ignore
                         }
                     }
                     else if (res == 1)
-                        LOGGER.severe("Process interrupted.");
+                        LOGGER.log(ERROR, "Process interrupted.");
 
                     return false;
                 }
@@ -701,13 +702,13 @@ public class FileUtil {
 
             // cannot load input file
             final String message = "Cannot copy '" + src.getAbsolutePath() + "' to '" + dst.getAbsolutePath() + "'.\r\nInput file '" + src.getAbsolutePath() + "' data cannot be loaded !";
-            LOGGER.severe(message);
+            LOGGER.log(ERROR, message);
             return false;
         }
 
         // missing input file
         final String message = "Cannot copy '" + src.getAbsolutePath() + "' to '" + dst.getAbsolutePath() + "'.\r\nInput file '" + src.getAbsolutePath() + "' not found !";
-        LOGGER.severe(message);
+        LOGGER.log(ERROR, message);
         return false;
     }
 

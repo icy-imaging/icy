@@ -779,7 +779,7 @@ public class ByteArrayConvert {
         int inOff = inOffset;
         int outOff = outOffset;
 
-        for (int i = 0; i < len / 2; i++) {
+        for (int i = 0; i < len; i++) {
             writeShort(out, outOff, in[inOff++], little);
             outOff += 2;
         }
@@ -817,7 +817,7 @@ public class ByteArrayConvert {
         int inOff = inOffset;
         int outOff = outOffset;
 
-        for (int i = 0; i < len / 4; i++) {
+        for (int i = 0; i < len; i++) {
             writeInt(out, outOff, in[inOff++], little);
             outOff += 4;
         }
@@ -855,7 +855,7 @@ public class ByteArrayConvert {
         int inOff = inOffset;
         int outOff = outOffset;
 
-        for (int i = 0; i < len / 8; i++) {
+        for (int i = 0; i < len; i++) {
             writeLong(out, outOff, in[inOff++], little);
             outOff += 8;
         }
@@ -893,7 +893,7 @@ public class ByteArrayConvert {
         int inOff = inOffset;
         int outOff = outOffset;
 
-        for (int i = 0; i < len / 4; i++) {
+        for (int i = 0; i < len; i++) {
             writeFloat(out, outOff, in[inOff++], little);
             outOff += 4;
         }
@@ -931,7 +931,7 @@ public class ByteArrayConvert {
         int inOff = inOffset;
         int outOff = outOffset;
 
-        for (int i = 0; i < len / 8; i++) {
+        for (int i = 0; i < len; i++) {
             writeDouble(out, outOff, in[inOff++], little);
             outOff += 8;
         }

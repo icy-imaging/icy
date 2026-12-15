@@ -29,6 +29,8 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -424,8 +426,8 @@ public final class StringUtil {
             else {
                 final int beginIndex = idx - maxSize / 2;
                 final int endIndex = idx + maxSize / 2;
-                if (endIndex > fullTextSize)
-                    LOGGER.fine("End index superior to full text size: " + endIndex);
+                if (endIndex > fullTextSize && LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, "End index superior to full text size: " + endIndex);
                 // beginIndex = beginIndex < 0 ? 0 : beginIndex;
                 // endIndex = endIndex > fullTextSize ? fullTextSize : endIndex;
                 toReturn = "…" + fullText.substring(beginIndex, endIndex).trim() + "…";

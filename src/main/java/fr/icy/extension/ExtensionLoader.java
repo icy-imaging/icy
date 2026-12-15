@@ -25,8 +25,10 @@ import fr.icy.extension.plugin.PluginDescriptor;
 import fr.icy.extension.plugin.abstract_.Plugin;
 import fr.icy.extension.plugin.interface_.PluginDaemon;
 import fr.icy.io.Loader;
-import fr.icy.shared.logging.CustomLevel;
+import fr.icy.shared.task.Pipeline;
 import fr.icy.shared.task.Task;
+import fr.icy.shared.task.TaskExecutionException;
+import fr.icy.shared.task.TaskExecutor;
 import fr.icy.system.IcyExceptionHandler;
 import fr.icy.system.SystemUtil;
 import fr.icy.system.UserUtil;
@@ -38,7 +40,6 @@ import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.collection.CollectRequest;
-import org.eclipse.aether.collection.DependencyCollectionChecker;
 import org.eclipse.aether.collection.DependencySelector;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.graph.DependencyFilter;
@@ -72,6 +73,7 @@ import java.util.jar.JarFile;
 import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 
+import static fr.icy.shared.logging.CustomLevel.*;
 import static org.eclipse.aether.repository.RepositoryPolicy.*;
 import static org.eclipse.aether.util.artifact.JavaScopes.*;
 
@@ -113,24 +115,24 @@ public final class ExtensionLoader {
             "org.jspecify:jspecify"
     );
 
-    private static volatile ExtensionLoader instance;
+    private static volatile ExtensionLoader instance = null;
 
-    private static synchronized ExtensionLoader getInstance() {
-        final ExtensionLoader i = instance;
+    private static ExtensionLoader getInstance() {
+        /*final ExtensionLoader i = instance;
         if (i != null)
-            return i;
-        synchronized (ExtensionLoader.class) {
-            if (instance == null)
-                instance = new ExtensionLoader();
-            return instance;
-        }
+            return i;*/
+        //synchronized (ExtensionLoader.class) {
+        if (instance == null)
+            instance = new ExtensionLoader();
+        return instance;
+        //}
     }
 
     private final RepositorySystem repositorySystem;
     private final RepositorySystemSession session;
 
-    private static final RepositoryPolicy SNAPSHOT_POLICY = new RepositoryPolicy(true, UPDATE_POLICY_NEVER, CHECKSUM_POLICY_IGNORE);
-    private static final RepositoryPolicy RELEASE_POLICY = new RepositoryPolicy(true, UPDATE_POLICY_NEVER, CHECKSUM_POLICY_IGNORE);
+    private static final RepositoryPolicy SNAPSHOT_POLICY = new RepositoryPolicy(true, UPDATE_POLICY_ALWAYS, CHECKSUM_POLICY_IGNORE);
+    private static final RepositoryPolicy RELEASE_POLICY = new RepositoryPolicy(true, UPDATE_POLICY_DAILY, CHECKSUM_POLICY_WARN);
 
     private final List<RemoteRepository> repositories;
 
@@ -189,7 +191,7 @@ public final class ExtensionLoader {
         repositorySystem = new RepositorySystemSupplier().get();
 
         final RepositorySystemSession.SessionBuilder sessionBuilder = repositorySystem.createSessionBuilder();
-        final LocalRepository localRepo = new LocalRepository(Path.of(System.getProperty("user.home") + "/.m2/repository/"));
+        final LocalRepository localRepo = new LocalRepository(Path.of(System.getProperty("user.home") + File.separator + ".m2" + File.separator + "repository" + File.separator));
         sessionBuilder.withLocalRepositories(localRepo);
         sessionBuilder.setChecksumPolicy(CHECKSUM_POLICY_IGNORE); // TODO: Investigate checksum policy
         sessionBuilder.setUpdatePolicy(UPDATE_POLICY_NEVER); // TODO: Investigate update policy
@@ -198,7 +200,7 @@ public final class ExtensionLoader {
                 "aether.dependencyCollector.impl", "bf"
         ));
         sessionBuilder.setSystemProperties(System.getProperties());
-        sessionBuilder.setOffline(Icy.isNetworkDisabled());
+        sessionBuilder.setOffline(Icy.isNetworkDisabled()); // TODO: must be changed each time the resolver collects the artifacts
 
         final DependencySelector scopeSelector = ScopeDependencySelector.fromRoot(
                 List.of(COMPILE, RUNTIME),
@@ -209,57 +211,8 @@ public final class ExtensionLoader {
 
         session = sessionBuilder.build();
 
-        final RemoteRepository central = new RemoteRepository.Builder("central", "default", "https://repo1.maven.org/maven2/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-        final RemoteRepository scijava_releases = new RemoteRepository.Builder("scijava.releases", "default", "https://maven.scijava.org/content/repositories/releases/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-        final RemoteRepository ome = new RemoteRepository.Builder("ome", "default", "https://artifacts.openmicroscopy.org/artifactory/ome.releases/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-        final RemoteRepository jogamp = new RemoteRepository.Builder("jogamp", "default", "https://jogamp.org/deployment/maven/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-        final RemoteRepository netbeans = new RemoteRepository.Builder("netbeans", "default", "https://netbeans.apidesign.org/maven2/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-        final RemoteRepository jboss_releases = new RemoteRepository.Builder("jboss.releases", "default", "https://repository.jboss.org/nexus/repository/releases/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-
-        final RemoteRepository central_snapshots = new RemoteRepository.Builder("central.snapshots", "default", "https://central.sonatype.com/repository/maven-snapshots/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-
-        final RemoteRepository jboss_public = new RemoteRepository.Builder("jboss.public", "default", "https://repository.jboss.org/nexus/content/repositories/public/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-        final RemoteRepository scijava_public = new RemoteRepository.Builder("scijava.public", "default", "https://maven.scijava.org/content/groups/public/")
-                .setSnapshotPolicy(SNAPSHOT_POLICY)
-                .setReleasePolicy(RELEASE_POLICY)
-                .build();
-
         repositories = new LinkedList<>();
-        /*repositories.add(central);
-        repositories.add(scijava_releases);
-        repositories.add(ome);
-        repositories.add(jogamp);
-        repositories.add(netbeans);
-        repositories.add(jboss_releases);
-        repositories.add(central_snapshots);*/
-        //repositories.add(jboss_public);
-        //repositories.add(scijava_public);
 
-        //ucl = new URLClassLoader(new URL[0], Thread.currentThread().getContextClassLoader());
         ucl = new URLClassLoader(new URL[0], SystemUtil.getSystemClassLoader());
 
         artifactURLMap = new HashMap<>();
@@ -280,8 +233,8 @@ public final class ExtensionLoader {
     }
 
     private void reloadInternal() {
-        if (LOGGER.isLoggable(CustomLevel.INFO))
-            LOGGER.info("Loading extensions…");
+        if (LOGGER.isLoggable(INFO))
+            LOGGER.log(INFO, "Loading extensions…");
 
         loading = true;
 
@@ -298,36 +251,66 @@ public final class ExtensionLoader {
         actionablePlugins.clear();
         daemonPlugins.clear();
 
-        final Set<Artifact> coordinates = getExtensionCoordinates();
-        /*final LinkedHashMap<String, Artifact> seen = new LinkedHashMap<>();
-        for (final Artifact coordinate : coordinates) {
-            resolveArtifact(coordinate, seen);
-        }*/
+        final Pipeline pipeline = new Pipeline("Extension loader");
+        pipeline.addTask(new Task("Resolve extensions") {
+            @Override
+            public void execute() throws Exception {
+                final Set<Artifact> coordinates = getExtensionCoordinates();
+                /*final LinkedHashMap<String, Artifact> seen = new LinkedHashMap<>();
+                for (final Artifact coordinate : coordinates) {
+                    resolveArtifact(coordinate, seen);
+                }*/
 
-        final boolean resolved = resolveExtensions(coordinates);
+                final boolean resolved = resolveExtensions(coordinates);
 
-        // Stop if no Jar found
-        if (artifactURLMap.isEmpty() || !resolved) {
-            loading = false;
-            changed();
-            return;
-        }
+                // Stop if no Jar found
+                if (artifactURLMap.isEmpty() || !resolved) {
+                    loading = false;
+                    return;
+                }
 
-        ucl = new URLClassLoader(artifactURLMap.values().toArray(new URL[0]), SystemUtil.getSystemClassLoader());
+                ucl = new URLClassLoader(artifactURLMap.values().toArray(new URL[0]), SystemUtil.getSystemClassLoader());
 
-        for (final Artifact artifact : artifactURLMap.keySet())
-            loadArtifact(artifact);
+                for (final Artifact artifact : artifactURLMap.keySet())
+                    loadArtifact(artifact);
 
-        loading = false;
+                loading = false;
+            }
+        });
 
-        changed();
+        new Thread(() -> {
+            try {
+                TaskExecutor.getInstance().execute(pipeline);
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, "Extensions resolved successfully");
+            }
+            catch (final TaskExecutionException e) {
+                e.getFailedTasks().forEach(task ->
+                        pipeline.getTasks().stream()
+                                .filter(st -> st.equals(task))
+                                .flatMap(st -> st.getError().stream())
+                                .forEach(err -> {
+                                    if (err instanceof InterruptedException) {
+                                        if (LOGGER.isLoggable(WARNING))
+                                            LOGGER.log(WARNING, "Task interrupted: [" + task.getClass().getName() + "]" + task.getName());
+                                    }
+                                    else {
+                                        LOGGER.log(ERROR, "Task failed: [" + task.getClass().getName() + "]" + task.getName(), err);
+                                    }
+                                })
+                );
+            }
+            finally {
+                changed();
+            }
+        }).start();
     }
 
     @ApiStatus.Experimental
-    private synchronized Set<Artifact> getExtensionCoordinates() {
+    private Set<Artifact> getExtensionCoordinates() {
         final File extensionsFile = new File(UserUtil.getIcyHomeDirectory(), "extensions.yaml");
         if (!extensionsFile.exists() || !extensionsFile.isFile() || !extensionsFile.canRead()) {
-            LOGGER.log(CustomLevel.ERROR, "Cannot find or read extensions config file: " + extensionsFile.getAbsolutePath());
+            LOGGER.log(ERROR, "Cannot find or read extensions config file: " + extensionsFile.getAbsolutePath());
             return Collections.emptySet();
         }
 
@@ -339,23 +322,23 @@ public final class ExtensionLoader {
             reader.close();
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to read extensions file", t);
+            LOGGER.log(ERROR, "Failed to read extensions file", t);
             return Collections.emptySet();
         }
 
         if (content.isEmpty()) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is empty");
+            LOGGER.log(ERROR, "Extensions config file is empty");
             return Collections.emptySet();
         }
 
         final Integer fileVersion = (Integer) content.getOrDefault("version", -1);
         if (fileVersion < 0) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is invalid (no version found)");
+            LOGGER.log(ERROR, "Extensions config file is invalid (no version found)");
             return Collections.emptySet();
         }
 
         if (fileVersion > CURRENT_VERSION) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is invalid (unsupported version)");
+            LOGGER.log(ERROR, "Extensions config file is invalid (unsupported version)");
             return Collections.emptySet();
         }
 
@@ -366,7 +349,7 @@ public final class ExtensionLoader {
         @SuppressWarnings("unchecked")
         final SortedMap<Integer, Map<String, Object>> extensions = new TreeMap<>((Map<Integer, Map<String, Object>>) content.getOrDefault("extensions", new TreeMap<>()));
         if (extensions.isEmpty()) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is invalid (no extensions found)");
+            LOGGER.log(ERROR, "Extensions config file is invalid (no extensions found)");
             return Collections.emptySet();
         }
 
@@ -381,8 +364,8 @@ public final class ExtensionLoader {
             final Boolean enabled = (Boolean) entry.getValue().getOrDefault("enabled", Boolean.TRUE);
 
             if (!enabled) {
-                if (LOGGER.isLoggable(CustomLevel.INFO))
-                    LOGGER.log(CustomLevel.INFO, "Extension " + groupId + ":" + artifactId + ":" + version + " is disabled.");
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, "Extension " + groupId + ":" + artifactId + ":" + version + " is disabled.");
                 continue;
             }
 
@@ -393,13 +376,14 @@ public final class ExtensionLoader {
                     repositories.add(new RemoteRepository.Builder(distribution.get("id"), "default", distribution.get("url")).setSnapshotPolicy(SNAPSHOT_POLICY).setReleasePolicy(RELEASE_POLICY).build());
         }
 
-        LOGGER.log(CustomLevel.DEBUG, "repositories: " + repositories);
+        if (LOGGER.isLoggable(DEBUG))
+            LOGGER.log(DEBUG, "repositories: " + repositories);
 
         return Collections.unmodifiableSet(coordinates);
     }
 
     @ApiStatus.Experimental
-    private synchronized boolean resolveExtensions(final @NonNull Set<Artifact> coordinates) {
+    private boolean resolveExtensions(final @NonNull Set<Artifact> coordinates) {
         final List<Dependency> roots = coordinates.stream().map(coordinate -> new Dependency(coordinate, RUNTIME)).toList();
 
         final CollectRequest request = new CollectRequest(roots, List.of(), repositories);
@@ -414,7 +398,7 @@ public final class ExtensionLoader {
             return true;
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to resolve extensions.", t);
+            LOGGER.log(ERROR, "Failed to resolve extensions.", t);
             return false;
         }
     }
@@ -423,7 +407,7 @@ public final class ExtensionLoader {
     private void collect(final @NonNull DependencyNode node, final Set<String> seen) throws Exception {
         final Artifact artifact = node.getArtifact();
         if (artifact == null) { // virtual root node when resolving several coordinates at once
-            LOGGER.log(CustomLevel.DEBUG, "Skipping virtual root node.");
+            LOGGER.log(DEBUG, "Skipping virtual root node.");
             for (final DependencyNode child : node.getChildren()) {
                 collect(child, seen);
             }
@@ -432,7 +416,7 @@ public final class ExtensionLoader {
         // dedupe (diamonds in the graph) and guard against cycles
         final String key = artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion();
         if (seen.add(key) && artifact.getPath() != null) {
-            LOGGER.log(CustomLevel.DEBUG, "Node added to URL map: " + node);
+            LOGGER.log(DEBUG, "Node added to URL map: " + node);
             artifactURLMap.put(artifact, artifact.getPath().toUri().toURL());
             for (final DependencyNode child : node.getChildren()) {
                 collect(child, seen);
@@ -446,7 +430,7 @@ public final class ExtensionLoader {
         if (seen.containsKey(groupId + ":" + artifactId + dashClassifier + ":jar:" + version))
             return true;
 
-        LOGGER.log(CustomLevel.DEBUG, "Resolving artifact: " + groupId + ":" + artifactId + dashClassifier + ":jar:" + version);
+        LOGGER.log(DEBUG, "Resolving artifact: " + groupId + ":" + artifactId + dashClassifier + ":jar:" + version);
 
         // Resolve artifact
         final Artifact artifact = new DefaultArtifact(groupId, artifactId, classifier, "jar", version);
@@ -466,7 +450,7 @@ public final class ExtensionLoader {
             artifactResult = repositorySystem.resolveArtifact(session, artifactRequest);
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to resolve artifact: " + groupId + ":" + artifactId + dashClassifier + ":jar:" + version + ".", t);
+            LOGGER.log(ERROR, "Failed to resolve artifact: " + groupId + ":" + artifactId + dashClassifier + ":jar:" + version + ".", t);
             return false;
         }
 
@@ -492,7 +476,7 @@ public final class ExtensionLoader {
             artifactDescriptorResult = repositorySystem.readArtifactDescriptor(session, artifactDescriptorRequest);
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to read artifact descriptor: " + groupId + ":" + artifactId + dashClassifier + ":jar:" + version + ".", t);
+            LOGGER.log(ERROR, "Failed to read artifact descriptor: " + groupId + ":" + artifactId + dashClassifier + ":jar:" + version + ".", t);
             return false;
         }
 
@@ -524,7 +508,7 @@ public final class ExtensionLoader {
                 artifactURLMap.put(a, url);
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to add artifact to URL set: " + groupId + ":" + artifactId + ":" + version + ".", t);
+            LOGGER.log(ERROR, "Failed to add artifact to URL set: " + groupId + ":" + artifactId + ":" + version + ".", t);
             return false;
         }
         return true;
@@ -541,15 +525,15 @@ public final class ExtensionLoader {
     }
 
     @ApiStatus.Experimental
-    private synchronized boolean loadArtifact(final @NonNull Artifact artifact) {
+    private boolean loadArtifact(final @NonNull Artifact artifact) {
         if (artifact.getPath() == null) {
-            LOGGER.log(CustomLevel.ERROR, "Artifact doesn't have a path: " + artifact);
+            LOGGER.log(ERROR, "Artifact doesn't have a path: " + artifact);
             return false;
         }
 
         final File jar = artifact.getPath().toFile();
         if (!jar.exists() || !jar.isFile()) {
-            LOGGER.log(CustomLevel.ERROR, "Jar not found for artifact: " + artifact);
+            LOGGER.log(ERROR, "Jar not found for artifact: " + artifact);
             return false;
         }
 
@@ -582,8 +566,8 @@ public final class ExtensionLoader {
                                     apds.put(className, pd);
 
                                 if (className.startsWith(OLD_PLUGINS_PACKAGE) && !ed.isKernel())
-                                    if (LOGGER.isLoggable(CustomLevel.WARNING))
-                                        LOGGER.log(CustomLevel.WARNING, "Old plugins package detected for " + className);
+                                    if (LOGGER.isLoggable(WARNING))
+                                        LOGGER.log(WARNING, "Old plugins package detected for " + className);
                             }
                         }
                         catch (final Throwable t) {
@@ -599,7 +583,7 @@ public final class ExtensionLoader {
             }
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to load artifact: " + artifact, t);
+            LOGGER.log(ERROR, "Failed to load artifact: " + artifact, t);
             return false;
         }
 
@@ -666,11 +650,11 @@ public final class ExtensionLoader {
      * fire event
      */
     private void fireEvent(final ExtensionLoader.ExtensionLoaderEvent e) {
-        synchronized (instance.listeners) {
-            for (final ExtensionLoader.ExtensionLoaderListener listener : instance.listeners.getListeners(ExtensionLoader.ExtensionLoaderListener.class)) {
-                listener.extensionLoaderChanged(e);
-            }
+        //synchronized (instance.listeners) {
+        for (final ExtensionLoader.ExtensionLoaderListener listener : instance.listeners.getListeners(ExtensionLoader.ExtensionLoaderListener.class)) {
+            listener.extensionLoaderChanged(e);
         }
+        //}
     }
 
     @FunctionalInterface
@@ -698,7 +682,7 @@ public final class ExtensionLoader {
     private @NonNull @Unmodifiable Map<String, Artifact> resolveExtensions() {
         final File extensionsFile = new File(UserUtil.getIcyHomeDirectory(), "extensions.yaml");
         if (!extensionsFile.exists() || !extensionsFile.isFile() || !extensionsFile.canRead()) {
-            LOGGER.log(CustomLevel.ERROR, "Cannot find or read extensions config file: " + extensionsFile.getAbsolutePath());
+            LOGGER.log(ERROR, "Cannot find or read extensions config file: " + extensionsFile.getAbsolutePath());
             return Collections.emptyMap();
         }
 
@@ -710,23 +694,23 @@ public final class ExtensionLoader {
             reader.close();
         }
         catch (final Throwable t) {
-            LOGGER.log(CustomLevel.ERROR, "Failed to read extensions file", t);
+            LOGGER.log(ERROR, "Failed to read extensions file", t);
             return Collections.emptyMap();
         }
 
         if (content.isEmpty()) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is empty");
+            LOGGER.log(ERROR, "Extensions config file is empty");
             return Collections.emptyMap();
         }
 
         final Integer fileVersion = (Integer) content.getOrDefault("version", -1);
         if (fileVersion < 0) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is invalid (no version found)");
+            LOGGER.log(ERROR, "Extensions config file is invalid (no version found)");
             return Collections.emptyMap();
         }
 
         if (fileVersion > CURRENT_VERSION) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is invalid (unsupported version)");
+            LOGGER.log(ERROR, "Extensions config file is invalid (unsupported version)");
             return Collections.emptyMap();
         }
 
@@ -737,7 +721,7 @@ public final class ExtensionLoader {
         @SuppressWarnings("unchecked")
         final SortedMap<Integer, Map<String, Object>> extensions = new TreeMap<>((Map<Integer, Map<String, Object>>) content.getOrDefault("extensions", new TreeMap<>()));
         if (extensions.isEmpty()) {
-            LOGGER.log(CustomLevel.ERROR, "Extensions config file is invalid (no extensions found)");
+            LOGGER.log(ERROR, "Extensions config file is invalid (no extensions found)");
             return Collections.emptyMap();
         }
 
@@ -750,14 +734,14 @@ public final class ExtensionLoader {
             final Boolean enabled = (Boolean) entry.getValue().getOrDefault("enabled", Boolean.TRUE);
 
             if (!enabled) {
-                if (LOGGER.isLoggable(CustomLevel.INFO))
-                    LOGGER.log(CustomLevel.INFO, "Extension " + groupId + ":" + artifactId + ":" + version + " is disabled.");
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, "Extension " + groupId + ":" + artifactId + ":" + version + " is disabled.");
                 continue;
             }
 
             final boolean resolved = resolveArtifact(groupId, artifactId, classifier.isBlank() ? null : classifier, version, artifacts);
             if (!resolved)
-                LOGGER.log(CustomLevel.ERROR, "Unable to resolve artifact " + groupId + ":" + artifactId + (classifier.isBlank() ? "" : ":" + classifier) + ":" + version);
+                LOGGER.log(ERROR, "Unable to resolve artifact " + groupId + ":" + artifactId + (classifier.isBlank() ? "" : ":" + classifier) + ":" + version);
         }
 
         return Collections.unmodifiableMap(artifacts);
@@ -769,7 +753,7 @@ public final class ExtensionLoader {
 
     /* === Utilities === */
 
-    private static synchronized void prepare() {
+    private static void prepare() {
         if (!getInstance().initialized) {
             if (isLoading())
                 waitWhileLoading();
@@ -785,7 +769,7 @@ public final class ExtensionLoader {
 
         @Override
         public void execute() throws Exception {
-            LOGGER.log(CustomLevel.DEBUG, "Reloading extensions (internal)…");
+            LOGGER.log(DEBUG, "Reloading extensions (internal)…");
             getInstance().reloadInternal();
         }
     }
@@ -793,7 +777,7 @@ public final class ExtensionLoader {
     /**
      * Reload the list of installed plugins (asynchronous version).
      */
-    public static synchronized void reloadAsync() {
+    public static void reloadAsync() {
         /*LOGGER.log(CustomLevel.DEBUG, "Creating pipeline");
         final TaskExecutor executor = TaskExecutor.getInstance();
         final Pipeline pipeline = new Pipeline("Extension reload");
@@ -825,7 +809,7 @@ public final class ExtensionLoader {
     /**
      * Reload the list of installed plugins (wait for completion).
      */
-    public static synchronized void reload() {
+    public static void reload() {
         getInstance().processor.submit(getInstance().reloader);
         // ensure we don't miss the reloading
         ThreadUtil.sleep(500);
@@ -835,7 +819,7 @@ public final class ExtensionLoader {
     /**
      * Stop and restart all daemons plugins.
      */
-    public static synchronized void resetDaemons() {
+    public static void resetDaemons() {
         // reset will be done later
         if (isLoading())
             return;
@@ -847,78 +831,78 @@ public final class ExtensionLoader {
     /**
      * Start daemons plugins.
      */
-    private static synchronized void startDaemons() {
+    private static void startDaemons() {
         // at this point active daemons should be empty !
-        synchronized (getInstance().activeDaemons) {
-            if (!getInstance().activeDaemons.isEmpty())
-                stopDaemons();
+        //synchronized (getInstance().activeDaemons) {
+        if (!getInstance().activeDaemons.isEmpty())
+            stopDaemons();
 
-            final List<String> inactives = PluginPreferences.getInactiveDaemons();
-            final Set<PluginDaemon> newDaemons = new HashSet<>();
+        final List<String> inactives = PluginPreferences.getInactiveDaemons();
+        final Set<PluginDaemon> newDaemons = new HashSet<>();
 
-            for (final PluginDescriptor pluginDesc : getDaemonPlugins()) {
-                // not found in inactives ?
-                if (!inactives.contains(pluginDesc.getClassName())) {
-                    try {
-                        final PluginDaemon plugin = (PluginDaemon) pluginDesc.getPluginClass().getDeclaredConstructor().newInstance();
-                        final Thread thread = new Thread(plugin, pluginDesc.getName());
+        for (final PluginDescriptor pluginDesc : getDaemonPlugins()) {
+            // not found in inactives ?
+            if (!inactives.contains(pluginDesc.getClassName())) {
+                try {
+                    final PluginDaemon plugin = (PluginDaemon) pluginDesc.getPluginClass().getDeclaredConstructor().newInstance();
+                    final Thread thread = new Thread(plugin, pluginDesc.getName());
 
-                        thread.setName(pluginDesc.getName());
-                        // so icy can exit even with running daemon plugin
-                        thread.setDaemon(true);
+                    thread.setName(pluginDesc.getName());
+                    // so icy can exit even with running daemon plugin
+                    thread.setDaemon(true);
 
-                        // init daemon
-                        plugin.init();
-                        // start daemon
-                        thread.start();
-                        // register daemon plugin (so we can stop it later)
-                        Icy.getMainInterface().registerPlugin((Plugin) plugin);
+                    // init daemon
+                    plugin.init();
+                    // start daemon
+                    thread.start();
+                    // register daemon plugin (so we can stop it later)
+                    Icy.getMainInterface().registerPlugin((Plugin) plugin);
 
-                        // add daemon plugin to list
-                        newDaemons.add(plugin);
-                    }
-                    catch (final Throwable t) {
-                        IcyExceptionHandler.handleException(pluginDesc, t, true);
-                    }
+                    // add daemon plugin to list
+                    newDaemons.add(plugin);
+                }
+                catch (final Throwable t) {
+                    IcyExceptionHandler.handleException(pluginDesc, t, true);
                 }
             }
-
-            getInstance().activeDaemons.clear();
-            getInstance().activeDaemons.addAll(newDaemons);
         }
+
+        getInstance().activeDaemons.clear();
+        getInstance().activeDaemons.addAll(newDaemons);
+        //}
     }
 
     /**
      * Stop daemons plugins.
      */
-    public synchronized static void stopDaemons() {
-        synchronized (getInstance().activeDaemons) {
-            for (final PluginDaemon pluginDaemon : getActiveDaemons()) {
-                try {
-                    // stop the daemon
-                    pluginDaemon.stop();
-                }
-                catch (final Throwable t) {
-                    IcyExceptionHandler.handleException(((Plugin) pluginDaemon).getDescriptor(), t, true);
-                }
+    public static void stopDaemons() {
+        //synchronized (getInstance().activeDaemons) {
+        for (final PluginDaemon pluginDaemon : getActiveDaemons()) {
+            try {
+                // stop the daemon
+                pluginDaemon.stop();
             }
-
-            // no more active daemons
-            getInstance().activeDaemons.clear();
+            catch (final Throwable t) {
+                IcyExceptionHandler.handleException(((Plugin) pluginDaemon).getDescriptor(), t, true);
+            }
         }
+
+        // no more active daemons
+        getInstance().activeDaemons.clear();
+        //}
     }
 
     /**
      * @return the loading
      */
-    public static synchronized boolean isLoading() {
-        return getInstance().processor.hasWaitingTasks() || getInstance().loading;
+    public static boolean isLoading() {
+        return /*getInstance().processor.hasWaitingTasks() || */getInstance().loading;
     }
 
     /**
      * wait until loading completed
      */
-    public static synchronized void waitWhileLoading() {
+    public static void waitWhileLoading() {
         while (isLoading())
             ThreadUtil.sleep(100);
     }
@@ -929,50 +913,50 @@ public final class ExtensionLoader {
      * @param extension   the extension we are looking for.
      * @param acceptNewer allow newer version of the extension
      */
-    public static synchronized boolean isLoaded(final @NonNull ExtensionDescriptor extension, final boolean acceptNewer) {
-        synchronized (getInstance().extensions) {
-            final ExtensionDescriptor ed = getInstance().extensions.stream().filter(e -> e.getGroupId().equals(extension.getGroupId()) && e.getArtifactId().equals(extension.getArtifactId())).findFirst().orElse(null);
-            if (ed == null)
-                return false;
+    public static boolean isLoaded(final @NonNull ExtensionDescriptor extension, final boolean acceptNewer) {
+        //synchronized (getInstance().extensions) {
+        final ExtensionDescriptor ed = getInstance().extensions.stream().filter(e -> e.getGroupId().equals(extension.getGroupId()) && e.getArtifactId().equals(extension.getArtifactId())).findFirst().orElse(null);
+        if (ed == null)
+            return false;
 
-            if (!acceptNewer)
-                return ed.getVersion().equals(extension.getVersion());
-            else
-                return ed.getVersion().compareTo(extension.getVersion()) >= 0;
-        }
+        if (!acceptNewer)
+            return ed.getVersion().equals(extension.getVersion());
+        else
+            return ed.getVersion().compareTo(extension.getVersion()) >= 0;
+        //}
     }
 
-    public static synchronized boolean isLoaded(final @NonNull ExtensionDescriptor extension) {
+    public static boolean isLoaded(final @NonNull ExtensionDescriptor extension) {
         return isLoaded(extension, true);
     }
 
-    public static synchronized boolean isLoaded(final @NonNull String groupId, final @NonNull String artifactId, final @Nullable String version, final boolean acceptNewer) {
-        synchronized (getInstance().extensions) {
-            final ExtensionDescriptor ed = getInstance().extensions.stream().filter(e -> e.getGroupId().equals(groupId) && e.getArtifactId().equals(artifactId)).findFirst().orElse(null);
-            if (ed == null)
-                return false;
+    public static boolean isLoaded(final @NonNull String groupId, final @NonNull String artifactId, final @Nullable String version, final boolean acceptNewer) {
+        //synchronized (getInstance().extensions) {
+        final ExtensionDescriptor ed = getInstance().extensions.stream().filter(e -> e.getGroupId().equals(groupId) && e.getArtifactId().equals(artifactId)).findFirst().orElse(null);
+        if (ed == null)
+            return false;
 
-            if (version == null)
-                return true;
-            else if (!acceptNewer)
-                return ed.getVersion().equals(Version.fromString(version));
-            else
-                return ed.getVersion().compareTo(Version.fromString(version)) >= 0;
-        }
+        if (version == null)
+            return true;
+        else if (!acceptNewer)
+            return ed.getVersion().equals(Version.fromString(version));
+        else
+            return ed.getVersion().compareTo(Version.fromString(version)) >= 0;
+        //}
     }
 
-    public static synchronized boolean isLoaded(final @NonNull String groupId, final @NonNull String artifactId, final @Nullable String version) {
+    public static boolean isLoaded(final @NonNull String groupId, final @NonNull String artifactId, final @Nullable String version) {
         return isLoaded(groupId, artifactId, version, true);
     }
 
-    public static synchronized boolean isLoaded(final @NonNull String groupId, final @NonNull String artifactId) {
+    public static boolean isLoaded(final @NonNull String groupId, final @NonNull String artifactId) {
         return isLoaded(groupId, artifactId, null);
     }
 
     /**
      * Check for missing plugins and install them if needed.
      */
-    public static synchronized void checkExtensions(final boolean showProgress) {
+    public static void checkExtensions(final boolean showProgress) {
         final Set<ExtensionDescriptor> extensions = getExtensions();
         final List<ExtensionDescriptor> required = new ArrayList<>();
         final List<ExtensionDescriptor> missings = new ArrayList<>();
@@ -986,62 +970,62 @@ public final class ExtensionLoader {
     /**
      * Add a listener
      */
-    public static synchronized void addListener(final ExtensionLoader.ExtensionLoaderListener listener) {
-        synchronized (getInstance().listeners) {
-            getInstance().listeners.add(ExtensionLoader.ExtensionLoaderListener.class, listener);
-        }
+    public static void addListener(final ExtensionLoader.ExtensionLoaderListener listener) {
+        //synchronized (getInstance().listeners) {
+        getInstance().listeners.add(ExtensionLoader.ExtensionLoaderListener.class, listener);
+        //}
     }
 
     /**
      * Remove a listener
      */
-    public static synchronized void removeListener(final ExtensionLoader.ExtensionLoaderListener listener) {
-        synchronized (getInstance().listeners) {
-            getInstance().listeners.remove(ExtensionLoader.ExtensionLoaderListener.class, listener);
-        }
+    public static void removeListener(final ExtensionLoader.ExtensionLoaderListener listener) {
+        //synchronized (getInstance().listeners) {
+        getInstance().listeners.remove(ExtensionLoader.ExtensionLoaderListener.class, listener);
+        //}
     }
 
     /**
      * Return the loaders list
      */
-    public static synchronized ClassLoader getLoader() {
+    public static ClassLoader getLoader() {
         //synchronized (instance.ucl) {
-        synchronized (ExtensionLoader.class) {
-            return getInstance().ucl;
-        }
+        //synchronized (ExtensionLoader.class) {
+        return getInstance().ucl;
+        //}
     }
 
-    public static synchronized @NonNull Class<?> loadClass(final String className) throws ClassNotFoundException {
+    public static @NonNull Class<?> loadClass(final String className) throws ClassNotFoundException {
         prepare();
 
         //synchronized (instance.ucl) {
-        synchronized (ExtensionLoader.class) {
-            final Class<?> result = getInstance().ucl.loadClass(className);
+        //synchronized (ExtensionLoader.class) {
+        final Class<?> result = getInstance().ucl.loadClass(className);
 
-            if (result == null)
-                throw new ClassNotFoundException(className);
+        if (result == null)
+            throw new ClassNotFoundException(className);
 
-            // try to load class
-            return result;
-        }
+        // try to load class
+        return result;
+        //}
     }
 
     /**
      * Return the list of loaded plugins.
      */
-    public static synchronized @NonNull @Unmodifiable Set<ExtensionDescriptor> getExtensions() {
-        synchronized (getInstance().extensions) {
-            return Set.copyOf(getInstance().extensions);
-        }
+    public static @NonNull @Unmodifiable Set<ExtensionDescriptor> getExtensions() {
+        //synchronized (getInstance().extensions) {
+        return Set.copyOf(getInstance().extensions);
+        //}
     }
 
     /**
      * Returns the list of daemon type plugins.
      */
     public static @NonNull @Unmodifiable Set<PluginDescriptor> getDaemonPlugins() {
-        synchronized (getInstance().daemonPlugins) {
-            return Set.copyOf(getInstance().daemonPlugins.values());
-        }
+        //synchronized (getInstance().daemonPlugins) {
+        return Set.copyOf(getInstance().daemonPlugins.values());
+        //}
     }
 
     /**
@@ -1049,20 +1033,26 @@ public final class ExtensionLoader {
      */
     @Contract(pure = true)
     public static @NonNull @Unmodifiable Set<PluginDaemon> getActiveDaemons() {
-        synchronized (getInstance().activeDaemons) {
-            return Set.copyOf(getInstance().activeDaemons);
-        }
+        //synchronized (getInstance().activeDaemons) {
+        return Set.copyOf(getInstance().activeDaemons);
+        //}
     }
 
     /**
      * Return the list of "actionable" plugins (mean we can launch them from GUI).
      */
-    public static synchronized @NonNull @Unmodifiable Set<PluginDescriptor> getActionablePlugins() {
+    public static @NonNull @Unmodifiable Set<PluginDescriptor> getActionablePlugins() {
         prepare();
 
-        synchronized (getInstance().actionablePlugins) {
-            return Set.copyOf(getInstance().actionablePlugins.values());
-        }
+        //synchronized (getInstance().actionablePlugins) {
+        return Set.copyOf(getInstance().actionablePlugins.values());
+        //}
+    }
+
+    public static @NonNull @Unmodifiable List<PluginDescriptor> getActionablePluginsAlphabetical() {
+        prepare();
+
+        return List.copyOf(getInstance().actionablePlugins.values().stream().sorted(Comparator.comparing(PluginDescriptor::getName)).toList());
     }
 
     /**
@@ -1072,9 +1062,9 @@ public final class ExtensionLoader {
         prepare();
 
         // better to return a copy as we have async list loading
-        synchronized (getInstance().plugins) {
-            return Set.copyOf(getInstance().plugins.values());
-        }
+        //synchronized (getInstance().plugins) {
+        return Set.copyOf(getInstance().plugins.values());
+        //}
     }
 
     /**
@@ -1093,20 +1083,20 @@ public final class ExtensionLoader {
      * @param wantAbstract  specify if we also want abstract classes
      * @param wantInterface specify if we also want interfaces
      */
-    public static synchronized @NonNull @Unmodifiable Set<PluginDescriptor> getPlugins(final @NonNull Class<?> clazz, final boolean wantAbstract, final boolean wantInterface) {
+    public static @NonNull @Unmodifiable Set<PluginDescriptor> getPlugins(final @NonNull Class<?> clazz, final boolean wantAbstract, final boolean wantInterface) {
         prepare();
 
         final Set<PluginDescriptor> result = new HashSet<>();
 
-        synchronized (getInstance().plugins) {
-            for (final PluginDescriptor pluginDescriptor : getInstance().plugins.values()) {
-                if (pluginDescriptor.isInstanceOf(clazz)) {
-                    // accept class ?
-                    if ((wantAbstract || !pluginDescriptor.isAbstract()) && (wantInterface || !pluginDescriptor.isInterface()))
-                        result.add(pluginDescriptor);
-                }
+        //synchronized (getInstance().plugins) {
+        for (final PluginDescriptor pluginDescriptor : getInstance().plugins.values()) {
+            if (pluginDescriptor.isInstanceOf(clazz)) {
+                // accept class ?
+                if ((wantAbstract || !pluginDescriptor.isAbstract()) && (wantInterface || !pluginDescriptor.isInterface()))
+                    result.add(pluginDescriptor);
             }
         }
+        //}
 
         return Set.copyOf(result);
     }
@@ -1117,11 +1107,11 @@ public final class ExtensionLoader {
      *
      * @param className class name of the plugin we are looking for.
      */
-    public static synchronized @Nullable PluginDescriptor getPlugin(final String className) {
+    public static @Nullable PluginDescriptor getPlugin(final String className) {
         prepare();
 
-        synchronized (getInstance().plugins) {
-            return getInstance().plugins.getOrDefault(className, null);
-        }
+        //synchronized (getInstance().plugins) {
+        return getInstance().plugins.getOrDefault(className, null);
+        //}
     }
 }

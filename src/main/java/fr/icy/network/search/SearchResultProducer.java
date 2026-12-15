@@ -26,8 +26,9 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * The SearchResultProducer create {@link SearchResult} objects from given search keywords.<br>
@@ -59,8 +60,7 @@ public abstract class SearchResultProducer implements Comparable<SearchResultPro
                     doSearch(text, consumer);
                 }
                 catch (final Throwable t) {
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "Error while searching '" + text + "'.", t);
+                    LOGGER.log(ERROR, "Error while searching '" + text + "'.", t);
                 }
             }
             else {

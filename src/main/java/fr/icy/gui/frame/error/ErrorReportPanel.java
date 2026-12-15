@@ -20,6 +20,7 @@ package fr.icy.gui.frame.error;
 
 import fr.icy.common.string.StringUtil;
 import fr.icy.gui.component.field.IcyTextField;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.preferences.GeneralPreferences;
 
 import javax.swing.*;
@@ -31,7 +32,6 @@ import javax.swing.text.StyleConstants;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -63,8 +63,7 @@ public class ErrorReportPanel extends JPanel {
             errorMessageTextPane.getStyledDocument().insertString(errorMessageTextPane.getStyledDocument().getLength(), message, new SimpleAttributeSet());
         }
         catch (final BadLocationException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Error while displaying error message.", e);
+            LOGGER.log(CustomLevel.ERROR, "Error while displaying error message.", e);
         }
         errorMessageTextPane.setCaretPosition(0);
 

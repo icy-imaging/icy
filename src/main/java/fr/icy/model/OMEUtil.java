@@ -45,8 +45,9 @@ import org.jspecify.annotations.Nullable;
 import org.w3c.dom.Document;
 
 import java.awt.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.ERROR;
 
 /**
  * @author Stéphane Dallongeville
@@ -64,8 +65,7 @@ public class OMEUtil {
             OMEService = factory.getInstance(OMEXMLService.class);
         }
         catch (final DependencyException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to create OME Service. Using default service implementation.", e);
+            LOGGER.log(ERROR, "Unable to create OME Service. Using default service implementation.", e);
 
             //factory = null;
             OMEService = new OMEXMLServiceImpl();
@@ -217,8 +217,7 @@ public class OMEUtil {
             return OMEService.createOMEXMLMetadata();
         }
         catch (final Exception e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to create OME XML metadata.", e);
+            LOGGER.log(ERROR, "Unable to create OME XML metadata.", e);
             return null;
         }
     }
@@ -303,8 +302,7 @@ public class OMEUtil {
             return XMLUtil.createDocument(metadata.dumpXML());
         }
         catch (final Exception e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to get XML document.", e);
+            LOGGER.log(ERROR, "Unable to get XML document.", e);
         }
 
         // return empty document

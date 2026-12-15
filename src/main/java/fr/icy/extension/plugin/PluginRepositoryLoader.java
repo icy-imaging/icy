@@ -29,13 +29,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EventListener;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
  */
+@Deprecated(forRemoval = true, since = "3.0.0-a.8")
 public class PluginRepositoryLoader {
     private static final Logger LOGGER = Logger.getLogger(PluginRepositoryLoader.class.getName());
 
@@ -81,7 +83,7 @@ public class PluginRepositoryLoader {
                 //plugins = newPlugins;
             }
             catch (final Exception e) {
-                LOGGER.log(Level.SEVERE, "Error while loading plugins", e);
+                LOGGER.log(ERROR, "Error while loading plugins", e);
                 failed = true;
                 return;
             }

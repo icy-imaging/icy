@@ -47,8 +47,9 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.text.DecimalFormat;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.ERROR;
 
 /**
  * Sequence / Image saver class.<br>
@@ -596,8 +597,7 @@ public class Saver {
                 savedSequence.saveXMLData();
         }
         catch (final Exception e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Failed to save image(s)..", e);
+            LOGGER.log(ERROR, "Failed to save image(s)..", e);
         }
         finally {
             if (saveFrame != null)
@@ -634,8 +634,7 @@ public class Saver {
                 writer.setMetadataRetrieve((MetadataRetrieve) MetaDataUtil.generateMetaData(width, height, numChannel, dataType, separateCh));
             }
             catch (final ServiceException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to generate metadata.", e);
+                LOGGER.log(ERROR, "Unable to generate metadata.", e);
             }
         }
         else {
@@ -669,8 +668,7 @@ public class Saver {
                 writer.saveBytes(0, data);
         }
         catch (final Exception e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Failed to save image.", e);
+            LOGGER.log(ERROR, "Failed to save image.", e);
         }
 
         writer.close();
@@ -698,8 +696,7 @@ public class Saver {
             writer.setMetadataRetrieve((MetadataRetrieve) MetaDataUtil.generateMetaData(image, separateChannel));
         }
         catch (final ServiceException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to generate metadata.", e);
+            LOGGER.log(ERROR, "Unable to generate metadata.", e);
         }
 
         // get byte order

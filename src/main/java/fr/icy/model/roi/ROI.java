@@ -60,6 +60,8 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -368,7 +370,7 @@ public abstract class ROI implements ChangeListener, XMLPersistent {
 
                 if (!roi.saveToXML(nodeROI)) {
                     XMLUtil.removeNode(node, nodeROI);
-                    LOGGER.severe("The roi " + roi.getName() + " was not correctly saved to XML.");
+                    LOGGER.log(ERROR, "The roi " + roi.getName() + " was not correctly saved to XML.");
                 }
             }
         }
@@ -2281,7 +2283,7 @@ public abstract class ROI implements ChangeListener, XMLPersistent {
             retry--;
 
         if (retry <= 0) {
-            LOGGER.severe("Cannot get a copy of roi " + getName() + ": XML save operation failed.");
+            LOGGER.log(ERROR, "Cannot get a copy of roi " + getName() + ": XML save operation failed.");
             // throw new RuntimeException("Cannot get a copy of roi " + getName() + ": XML save
             // operation failed !");
             return null;
@@ -2298,7 +2300,7 @@ public abstract class ROI implements ChangeListener, XMLPersistent {
         }
 
         if (result == null) {
-            LOGGER.severe("Cannot get a copy of roi " + getName() + ": XML load operation failed.");
+            LOGGER.log(ERROR, "Cannot get a copy of roi " + getName() + ": XML load operation failed.");
             // throw new RuntimeException("Cannot get a copy of roi " + getName() + ": creation from
             // XML failed !");
             return null;

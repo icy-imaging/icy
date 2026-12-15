@@ -39,8 +39,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.Set;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Thomas Musset
@@ -115,8 +116,8 @@ public final class ROIBar extends IcyToolbar implements ExtensionLoader.Extensio
             final Set<PluginDescriptor> plugins = ExtensionLoader.getPlugins(PluginROI.class);
             for (final PluginDescriptor plugin : plugins) {
                 if (!(plugin.isAnnotated(IcyROIPlugin.class))) {
-                    if (LOGGER.isLoggable(Level.WARNING))
-                        LOGGER.warning("Plugin ROI [" + plugin.getClassName() + "] doesn't have 'IcyROIPlugin' annotation.");
+                    if (LOGGER.isLoggable(WARNING))
+                        LOGGER.log(WARNING, "Plugin ROI [" + plugin.getClassName() + "] doesn't have 'IcyROIPlugin' annotation.");
                     continue;
                 }
 

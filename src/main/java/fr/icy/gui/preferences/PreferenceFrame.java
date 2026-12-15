@@ -84,10 +84,12 @@ public class PreferenceFrame extends IcyFrame implements TreeSelectionListener {
         preferencePanels.add(new GUICanvasPreferencePanel(this));
         preferencePanels.add(new MagicWandPreferencePanel(this));
         preferencePanels.add(new NetworkPreferencePanel(this));
-        preferencePanels.add(new RepositoryPreferencePanel(this));
+        //preferencePanels.add(new RepositoryPreferencePanel(this));
         preferencePanels.add(new PluginPreferencePanel(this));
         preferencePanels.add(new PluginLocalPreferencePanel(this));
-        preferencePanels.add(new PluginOnlinePreferencePanel(this));
+        //preferencePanels.add(new PluginOnlinePreferencePanel(this));
+        preferencePanels.add(new ExtensionsPreferencePanel(this));
+        preferencePanels.add(new ExtensionStorePreferencePanel(this));
         preferencePanels.add(new PluginStartupPreferencePanel(this));
         // TODO : add here PreferencePanel type plugins
 
@@ -142,7 +144,7 @@ public class PreferenceFrame extends IcyFrame implements TreeSelectionListener {
         });
 
         okButton.addActionListener(e -> {
-            // set back panel informations in preferences
+            // set back panel information in preferences
             for (final PreferencePanel panel : preferencePanels)
                 panel.save();
             // validate the need restart state
@@ -152,7 +154,7 @@ public class PreferenceFrame extends IcyFrame implements TreeSelectionListener {
         });
 
         applyButton.addActionListener(e -> {
-            // set back panel informations in preferences
+            // set back panel information in preferences
             for (final PreferencePanel panel : preferencePanels)
                 panel.save();
             // validate the need restart state

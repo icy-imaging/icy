@@ -22,8 +22,9 @@ import fr.icy.network.WebInterface;
 import fr.icy.system.thread.ThreadUtil;
 import org.w3c.dom.Document;
 
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * The OnlineSearchResultProducer is the basic class for {@link SearchResult} producer from online
@@ -67,8 +68,7 @@ public abstract class OnlineSearchResultProducer extends SearchResultProducer {
                 document = doSearchRequest(text);
             }
             catch (final Exception e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Error while searching '" + text + "'.", e);
+                LOGGER.log(ERROR, "Error while searching '" + text + "'.", e);
             }
 
             // abort

@@ -33,8 +33,9 @@ import fr.icy.model.sequence.VolumetricImage;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * This class computes the distance transform of a list containing {@link ROI}s. As a result, an area ROI is generated as a result of the size of
@@ -265,7 +266,7 @@ public class ROIDistanceTransformCalculator {
                             break;
                     }
                     catch (final Exception e) {
-                        LOGGER.log(Level.SEVERE, "Error while computing the distance transform.", e);
+                        LOGGER.log(ERROR, "Error while computing the distance transform.", e);
                         throw e;
                     }
                     if (m < getValueAt(currentI, j + n, currentK) / squaredSizeY)

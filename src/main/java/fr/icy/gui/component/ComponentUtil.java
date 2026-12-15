@@ -42,6 +42,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * General component utilities class.
  *
@@ -541,7 +543,7 @@ public class ComponentUtil {
 
             // TODO: 31/01/2023 Remove this unnecessary condition (always false)
             if (!components.isEmpty())
-                LOGGER.severe(components.size() + " components are remaining !!");
+                LOGGER.log(ERROR, components.size() + " components are remaining !!");
         }
 
         // do this recursively for sub-menus

@@ -22,7 +22,6 @@ import fr.icy.gui.component.button.IcyToggleButton;
 import fr.icy.gui.component.icon.IcySVG;
 import fr.icy.gui.component.icon.IcySVGIcon;
 import fr.icy.gui.toolbar.container.StatusPanel;
-import fr.icy.shared.logging.CustomLevel;
 import fr.icy.shared.logging.LogManager;
 import fr.icy.shared.logging.formatter.ConsoleFormatter;
 import fr.icy.shared.logging.gui.ConsolePanel;
@@ -33,14 +32,14 @@ import org.jetbrains.annotations.Contract;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.logging.Handler;
-import java.util.logging.Level;
 import java.util.logging.LogRecord;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Thomas Musset
  */
 public final class ConsoleButton extends IcyToggleButton implements ActionListener {
-    //private final OutputConsolePanel consolePanel = OutputConsolePanel.getInstance();
     private final ConsolePanel consolePanel = new ConsolePanelImpl();
 
     public ConsoleButton() {
@@ -50,9 +49,9 @@ public final class ConsoleButton extends IcyToggleButton implements ActionListen
             @Override
             public void publish(final LogRecord record) {
                 if (record == null || !isLoggable(record)) return;
-                if (record.getLevel().intValue() >= Level.SEVERE.intValue())
+                if (record.getLevel().intValue() >= SEVERE.intValue())
                     setBadge(IcySVGIcon.ERROR);
-                else if (record.getLevel().intValue() >= Level.WARNING.intValue())
+                else if (record.getLevel().intValue() >= WARNING.intValue())
                     setBadge(IcySVGIcon.WARNING);
             }
 
@@ -73,8 +72,8 @@ public final class ConsoleButton extends IcyToggleButton implements ActionListen
         addActionListener(this);
 
         final GUIConsoleHandler handler = new GUIConsoleHandler(consolePanel);
-        LogManager.addHandler(handler, new ConsoleFormatter(), Level.CONFIG, null);
-        LogManager.addHandler(bttnHandler, new ConsoleFormatter(), CustomLevel.WARNING, null);
+        LogManager.addHandler(handler, new ConsoleFormatter(), DEBUG, null);
+        LogManager.addHandler(bttnHandler, new ConsoleFormatter(), WARNING, null);
     }
 
     /**

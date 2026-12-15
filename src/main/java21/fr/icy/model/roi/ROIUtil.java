@@ -67,6 +67,8 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * ROI utilities class.
  *
@@ -1713,8 +1715,10 @@ public class ROIUtil {
 
                 if (MathUtil.round(scaleX / scaleY, 3) != 1d) {
                     doRescale = false;
-                    if (ignoreErrorOnScale)
-                        LOGGER.warning("ROIUtil.adjustToSequence: cannot rescale ROI with different X/Y scale ratio.");
+                    if (ignoreErrorOnScale) {
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "ROIUtil.adjustToSequence: cannot rescale ROI with different X/Y scale ratio.");
+                    }
                     else
                         throw new UnsupportedOperationException("ROIUtil.adjustToSequence: cannot rescale ROI (different X/Y scale ratio) !");
                 }
@@ -1725,8 +1729,10 @@ public class ROIUtil {
                 // too far from 2^x scaling
                 if (Math.round(resDelta) != resDelta) {
                     doRescale = false;
-                    if (ignoreErrorOnScale)
-                        LOGGER.warning("ROIUtil.adjustToSequence: cannot rescale ROI with scale XY = " + scaleX);
+                    if (ignoreErrorOnScale) {
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "ROIUtil.adjustToSequence: cannot rescale ROI with scale XY = " + scaleX);
+                    }
                     else
                         throw new UnsupportedOperationException("ROIUtil.adjustToSequence: cannot rescale ROI (scale XY = " + scaleX + ") !");
                 }
@@ -1736,8 +1742,10 @@ public class ROIUtil {
 
                 if (Math.round(resDeltaZ) != resDeltaZ) {
                     doRescaleZ = false;
-                    if (ignoreErrorOnScale)
-                        LOGGER.warning("ROIUtil.adjustToSequence: ignoring ROI Z rescaling (scale Z = " + scaleZ + ")");
+                    if (ignoreErrorOnScale) {
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "ROIUtil.adjustToSequence: ignoring ROI Z rescaling (scale Z = " + scaleZ + ")");
+                    }
                     else
                         throw new UnsupportedOperationException("ROIUtil.adjustToSequence: cannot rescale ROI (scale Z = " + scaleZ + ") !");
                 }
@@ -1747,8 +1755,10 @@ public class ROIUtil {
                 // Z rescaling needed? --> we need to have the same XY and Z scale ratio
                 if (zScaling && (MathUtil.round(resDeltaZ / resDelta, 3) != 1d)) {
                     doRescaleZ = false;
-                    if (ignoreErrorOnScale)
-                        LOGGER.warning("ROIUtil.adjustToSequence: ignoring ROI Z rescaling (scale XY = " + scaleX + " while scale Z = " + scaleZ + ")");
+                    if (ignoreErrorOnScale) {
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "ROIUtil.adjustToSequence: ignoring ROI Z rescaling (scale XY = " + scaleX + " while scale Z = " + scaleZ + ")");
+                    }
                     else
                         throw new UnsupportedOperationException("ROIUtil.adjustToSequence: cannot rescale ROI (scale XY = " + scaleX + " while scale Z = " + scaleZ + ") !");
                 }

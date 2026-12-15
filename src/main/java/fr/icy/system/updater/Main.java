@@ -40,8 +40,9 @@ import java.awt.*;
 import java.io.*;
 import java.util.*;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -110,9 +111,9 @@ public class Main {
     public static void main(final String @NonNull [] args) throws IOException {
         LogManager.init(LogConfig.builder()
                 .consoleEnabled(true)
-                .consoleLevel(CustomLevel.CONFIG)
+                .consoleLevel(DEBUG)
                 .logFile("%h/.icy/icy_updater_%g.log")
-                .fileLevel(Level.WARNING)
+                .fileLevel(WARNING)
                 .maxFileBytes(10 * 1024 * 1024)
                 .fileCount(5)
                 .build()
@@ -187,7 +188,7 @@ public class Main {
 
             // wait for lock
             if (!waitForLock(icyJarPath)) {
-                LOGGER.severe(String.format("File %s is locked, aborting update…", icyJarPath));
+                LOGGER.log(ERROR, String.format("File %s is locked, aborting update…", icyJarPath));
 
                 // send report of the error
                 report(strLog);
@@ -251,8 +252,8 @@ public class Main {
         setState("Checking java version", 1);
 
         if (!checkMinimumJavaVersion()) {
-            LOGGER.severe(String.format("Icy %s requires Java %d or above, please update your java version.", VERSION.toShortString(), MIN_JAVA_TARGET));
-            LOGGER.severe("You can download Java here: https://icy.bioimageanalysis.org/download/");
+            LOGGER.log(ERROR, String.format("Icy %s requires Java %d or above, please update your java version.", VERSION.toShortString(), MIN_JAVA_TARGET));
+            LOGGER.log(ERROR, "You can download Java here: https://icy.bioimageanalysis.org/download/");
             return false;
         }
 
@@ -288,7 +289,8 @@ public class Main {
                 }
             }
             catch (final InterruptedException exc) {
-                LOGGER.warning("Process interrupted !");
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Process interrupted !");
                 result = false;
             }
         }
@@ -297,27 +299,28 @@ public class Main {
         setState("Checking…", 60);
 
         if (!result) {
-            LOGGER.severe("Update processing has failed.");
+            LOGGER.log(ERROR, "Update processing has failed.");
 
             // delete update directory to restart update from scratch
             FileUtil.delete(Updater.UPDATE_DIRECTORY, true);
 
             // restore backup
             if (Updater.restore()) {
-                LOGGER.info("Files correctly restored.");
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, "Files correctly restored.");
                 // delete backup directory as we don't need it anymore
                 FileUtil.delete(Updater.BACKUP_DIRECTORY, true);
             }
             else {
-                LOGGER.severe("Some files cannot be restored, try to restore them manually from 'backup' directory.");
-                LOGGER.severe("If Icy doesn't start anymore you may need to reinstall the application.");
+                LOGGER.log(ERROR, "Some files cannot be restored, try to restore them manually from 'backup' directory.");
+                LOGGER.log(ERROR, "If Icy doesn't start anymore you may need to reinstall the application.");
             }
 
             // validate elements
             Updater.validateElements(localElements);
             // and save them
             if (!Updater.saveElementsToXML(localElements, Updater.VERSION_NAME, false))
-                LOGGER.severe(String.format("Error while saving %s file.", Updater.VERSION_NAME));
+                LOGGER.log(ERROR, String.format("Error while saving %s file.", Updater.VERSION_NAME));
 
             // send report of the error
             report(strLog);
@@ -333,7 +336,8 @@ public class Main {
             FileUtil.delete(Updater.BACKUP_DIRECTORY, true);
 
             if (updateElements.isEmpty())
-                LOGGER.info("Nothing to update.");
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, "Nothing to update.");
             else {
                 // update XML version file
                 setState("Updating XML…", 90);
@@ -342,11 +346,13 @@ public class Main {
                 Updater.validateElements(localElements);
 
                 if (!Updater.saveElementsToXML(localElements, Updater.VERSION_NAME, false)) {
-                    LOGGER.warning(String.format("Error while saving %s file.", Updater.VERSION_NAME));
-                    LOGGER.warning("The new version is correctly installed but version number information will stay outdated until the next update.");
+                    if (LOGGER.isLoggable(WARNING)) {
+                        LOGGER.log(WARNING, String.format("Error while saving %s file.", Updater.VERSION_NAME));
+                        LOGGER.log(WARNING, "The new version is correctly installed but version number information will stay outdated until the next update.");
+                    }
                 }
-                else
-                    LOGGER.info("Update successfully completed.");
+                else if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, "Update successfully completed.");
             }
         }
 
@@ -369,7 +375,8 @@ public class Main {
         try {
             Process p;
 
-            LOGGER.info(String.format("Renaming app: %s", String.join(" ", cmdArray)));
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, String.format("Renaming app: %s", String.join(" ", cmdArray)));
             // execute it from parent folder for safety
             p = SystemUtil.exec(cmdArray, parentFolder);
             if (p == null)
@@ -380,11 +387,13 @@ public class Main {
             // output process stream
             outputStreams(p);
             // get error code
-            LOGGER.config(String.format("exit code = %d", p.waitFor()));
+            if (LOGGER.isLoggable(DEBUG))
+                LOGGER.log(DEBUG, String.format("exit code = %d", p.waitFor()));
             // wait a bit
             Thread.sleep(1000);
 
-            LOGGER.info("Removing security check…");
+            if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, "Removing security check…");
             // remove quarantine attribute from the new-created icy.app
             //p = SystemUtil.exec("xattr -dr com.apple.quarantine " + newFile.getAbsolutePath(), parentFolder);
             p = SystemUtil.exec(new String[]{"xattr", "-dr", "com.apple.quarantine", newFile.getAbsolutePath()}, parentFolder);
@@ -396,14 +405,15 @@ public class Main {
             // output process stream
             outputStreams(p);
             // get error code
-            LOGGER.config(String.format("exit code = %d", p.waitFor()));
+            if (LOGGER.isLoggable(DEBUG))
+                LOGGER.log(DEBUG, String.format("exit code = %d", p.waitFor()));
             // wait a bit
             Thread.sleep(1000);
 
             return true;
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+            LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
         }
 
         return false;
@@ -473,7 +483,7 @@ public class Main {
 
         // process isn't even created --> critical error
         if (process == null) {
-            LOGGER.severe(String.format("Can't launch execJAR(%s, %s, %s, %s, %s)", ICY_JAR_NAME, Arrays.toString(getVMParamsArray()), getAppParams(), extraArgs, directory));
+            LOGGER.log(ERROR, String.format("Can't launch execJAR(%s, %s, %s, %s, %s)", ICY_JAR_NAME, Arrays.toString(getVMParamsArray()), getAppParams(), extraArgs, directory));
             return false;
         }
 
@@ -488,8 +498,8 @@ public class Main {
                 try {
                     setState("Error while launching Icy", 0);
 
-                    LOGGER.severe(String.format("Can't launch execJAR(%s, %s, %s, %s, %s)", ICY_JAR_NAME, Arrays.toString(getVMParamsArray()), getAppParams(), extraArgs, directory));
-                    LOGGER.severe("Trying to launch without specific parameters…");
+                    LOGGER.log(ERROR, String.format("Can't launch execJAR(%s, %s, %s, %s, %s)", ICY_JAR_NAME, Arrays.toString(getVMParamsArray()), getAppParams(), extraArgs, directory));
+                    LOGGER.log(ERROR, "Trying to launch without specific parameters…");
                 }
                 catch (final Exception e) {
                     // ignore
@@ -502,7 +512,7 @@ public class Main {
             // thread still active --> means Icy properly launched!
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "Error while launching Icy.", e);
+            LOGGER.log(ERROR, "Error while launching Icy.", e);
             return false;
         }
 
@@ -519,8 +529,8 @@ public class Main {
 
         // process isn't even created --> critical error
         if (process == null) {
-            LOGGER.severe(String.format("Can't launch execJAR(%s, \"\", \"\", %s)", ICY_JAR_NAME, directory));
-            LOGGER.severe("Try to manually launch the following command : java -jar updater.jar");
+            LOGGER.log(ERROR, String.format("Can't launch execJAR(%s, \"\", \"\", %s)", ICY_JAR_NAME, directory));
+            LOGGER.log(ERROR, "Try to manually launch the following command : java -jar updater.jar");
             return false;
         }
 
@@ -534,8 +544,8 @@ public class Main {
             if (process.exitValue() != 0) {
                 try {
                     setState("Error while launching Icy (safe mode)", 0);
-                    LOGGER.severe(String.format("Can't launch execJAR(%s, \"\", \"\", %s)", ICY_JAR_NAME, directory));
-                    LOGGER.severe("Try to manually launch the following command : java -jar updater.jar");
+                    LOGGER.log(ERROR, String.format("Can't launch execJAR(%s, \"\", \"\", %s)", ICY_JAR_NAME, directory));
+                    LOGGER.log(ERROR, "Try to manually launch the following command : java -jar updater.jar");
                 }
                 catch (final Exception e) {
                     // ignore
@@ -548,7 +558,7 @@ public class Main {
             // thread still active --> means Icy properly launched!
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "Error while launching Icy", e);
+            LOGGER.log(ERROR, "Error while launching Icy", e);
             return false;
         }
 
@@ -566,8 +576,8 @@ public class Main {
 
         // process isn't even created --> critical error
         if (process == null) {
-            LOGGER.severe("Can't launch Icy..");
-            LOGGER.severe("Try to launch it manually.");
+            LOGGER.log(ERROR, "Can't launch Icy..");
+            LOGGER.log(ERROR, "Try to launch it manually.");
             return false;
         }
 
@@ -581,8 +591,8 @@ public class Main {
             if (process.exitValue() != 0) {
                 try {
                     setState("Error while launching Icy", 0);
-                    LOGGER.severe("Can't launch Icy..");
-                    LOGGER.severe("Try to launch it manually.");
+                    LOGGER.log(ERROR, "Can't launch Icy..");
+                    LOGGER.log(ERROR, "Try to launch it manually.");
                 }
                 catch (final Exception e) {
                     // ignore
@@ -595,7 +605,7 @@ public class Main {
             // thread still active --> means Icy properly launched!
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "Error while launching Icy", e);
+            LOGGER.log(ERROR, "Error while launching Icy", e);
             return false;
         }
 
@@ -654,7 +664,7 @@ public class Main {
             NetworkUtil.postData(WebInterface.BASE_URL, values);
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, "Unable to send report.", e);
+            LOGGER.log(ERROR, "Unable to send report.", e);
         }
     }
 
@@ -666,12 +676,12 @@ public class Main {
         try {
             outStr.write(' ');
             while (errReader.ready())
-                LOGGER.severe(errReader.readLine());
-            while (inReader.ready())
-                LOGGER.info(inReader.readLine());
+                LOGGER.log(ERROR, errReader.readLine());
+            while (inReader.ready() && LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, inReader.readLine());
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+            LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
         }
     }
 }

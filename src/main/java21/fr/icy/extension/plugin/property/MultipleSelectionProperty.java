@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 public abstract class MultipleSelectionProperty<V> extends Property<List<V>> {
     private static final Logger LOGGER = Logger.getLogger(MultipleSelectionProperty.class.getName());
 
@@ -41,7 +43,8 @@ public abstract class MultipleSelectionProperty<V> extends Property<List<V>> {
         this.options = List.copyOf(options);
         if (!defaultValue.isEmpty()) {
             if (!Set.copyOf(this.options).containsAll(this.defaultValue)) {
-                LOGGER.warning("Value(s) " + defaultValue + " is not a valid value for " + name + ".");
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Value(s) " + defaultValue + " is not a valid value for " + name + ".");
                 this.defaultValue = List.of(this.options.getFirst());
             }
             allowEmpty = false;
@@ -61,7 +64,8 @@ public abstract class MultipleSelectionProperty<V> extends Property<List<V>> {
         this.options = List.copyOf(options);
         if (!defaultValue.isEmpty()) {
             if (!Set.copyOf(this.options).containsAll(this.defaultValue)) {
-                LOGGER.warning("Value(s) " + defaultValue + " is not a valid value for " + name + ".");
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Value(s) " + defaultValue + " is not a valid value for " + name + ".");
                 this.defaultValue = List.of(this.options.getFirst());
             }
             allowEmpty = false;

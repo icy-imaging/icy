@@ -29,8 +29,9 @@ import fr.icy.system.thread.ThreadUtil;
 
 import java.awt.*;
 import java.beans.PropertyChangeListener;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * OSX application compatibility class
@@ -69,7 +70,8 @@ public class AppleUtil {
                 SystemUtil.setProperty("apple.awt.application.name", "Icy");
             }
             catch (final Exception e) {
-                LOGGER.log(Level.WARNING, "Can't install MacOS application wrapper.", e);
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Can't install MacOS application wrapper.", e);
             }
         }
 

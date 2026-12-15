@@ -25,6 +25,8 @@ import org.intellij.lang.annotations.MagicConstant;
 import javax.swing.*;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -61,9 +63,9 @@ public class MessageDialog {
         }
         else {
             if (messageType == JOptionPane.ERROR_MESSAGE)
-                LOGGER.severe(title + ": " + message);
-            else
-                LOGGER.info(title + ": " + message);
+                LOGGER.log(ERROR, title + ": " + message);
+            else if (LOGGER.isLoggable(INFO))
+                LOGGER.log(INFO, title + ": " + message);
         }
     }
 }

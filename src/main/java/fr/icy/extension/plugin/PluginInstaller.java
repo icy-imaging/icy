@@ -37,6 +37,8 @@ import java.net.URL;
 import java.util.*;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -132,7 +134,7 @@ public final class PluginInstaller implements Runnable {
     public static void install(final PluginDescriptor plugin, final boolean showProgress) {
         if ((plugin != null) && isEnabled()) {
             if (!NetworkUtil.hasInternetAccess()) {
-                LOGGER.severe("Cannot install '" + plugin.getName() + "' plugin : you are not connected to Internet.");
+                LOGGER.log(ERROR, "Cannot install '" + plugin.getName() + "' plugin : you are not connected to Internet.");
                 return;
             }
 
@@ -397,7 +399,7 @@ public final class PluginInstaller implements Runnable {
 
         // save data
         if (!FileUtil.save(savePath, data, displayError)) {
-            LOGGER.severe("Can't write '" + savePath + "' ! File may be locked or you don't own the rights to write files here.");
+            LOGGER.log(ERROR, "Can't write '" + savePath + "' ! File may be locked or you don't own the rights to write files here.");
             return ERROR_SAVE + savePath;
         }
 
@@ -406,7 +408,7 @@ public final class PluginInstaller implements Runnable {
 
     private static boolean deletePlugin(final @NonNull PluginDescriptor plugin) {
         if (!FileUtil.delete(plugin.getJarFilename(), false)) {
-            LOGGER.severe("Can't delete '" + plugin.getJarFilename() + "' file !");
+            LOGGER.log(ERROR, "Can't delete '" + plugin.getJarFilename() + "' file !");
             // fatal error
             return false;
         }
@@ -590,7 +592,7 @@ public final class PluginInstaller implements Runnable {
                 else {
                     pluginsNOk.add(plugin);
                     // print error
-                    LOGGER.severe(error);
+                    LOGGER.log(ERROR, error);
                 }
             }
 
@@ -611,7 +613,7 @@ public final class PluginInstaller implements Runnable {
                     // new java version required?
                     if (error.contains(PluginLoader.NEWER_JAVA_REQUIRED)) {
                         // print error in console
-                        LOGGER.severe(message);
+                        LOGGER.log(ERROR, message);
                         // add to list
                         pluginsNewJava.add(plugin);
                     }
@@ -619,7 +621,7 @@ public final class PluginInstaller implements Runnable {
                         // report error to developer
                         IcyExceptionHandler.report(plugin, "An error occurred while installing the plugin :\n" + error);
                         // print error
-                        LOGGER.severe(message);
+                        LOGGER.log(ERROR, message);
                         // add to list
                         pluginsNOk.add(plugin);
                     }
@@ -638,7 +640,7 @@ public final class PluginInstaller implements Runnable {
                     // notify about installation fails
                     fireInstalledEvent(plugin, false);
                 }
-                LOGGER.severe(message.toString());
+                LOGGER.log(ERROR, message.toString());
             }
 
             if (!pluginsOk.isEmpty()) {
@@ -649,7 +651,8 @@ public final class PluginInstaller implements Runnable {
                     // notify about installation successes
                     fireInstalledEvent(plugin, true);
                 }
-                LOGGER.info(message.toString());
+                if (LOGGER.isLoggable(INFO))
+                    LOGGER.log(INFO, message.toString());
             }
 
             if (!pluginsNewJava.isEmpty()) {
@@ -660,7 +663,7 @@ public final class PluginInstaller implements Runnable {
                     // notify about installation even fails
                     fireInstalledEvent(plugin, false);
                 }
-                LOGGER.severe(message.toString());
+                LOGGER.log(ERROR, message.toString());
             }
 
             if (showProgress && !Icy.getMainInterface().isHeadLess()) {
@@ -735,9 +738,10 @@ public final class PluginInstaller implements Runnable {
                 }
 
                 if (result)
-                    LOGGER.info("Plugin '" + plugDesc + "' correctly removed.");
+                    if (LOGGER.isLoggable(INFO))
+                        LOGGER.log(INFO, "Plugin '" + plugDesc + "' correctly removed.");
                 else
-                    LOGGER.severe("Plugin '" + plugDesc + "' delete operation failed !");
+                    LOGGER.log(ERROR, "Plugin '" + plugDesc + "' delete operation failed !");
             }
         }
         finally {

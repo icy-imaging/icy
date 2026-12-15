@@ -32,8 +32,9 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * JAR utilities class
@@ -87,8 +88,7 @@ public class JarUtil {
             return new JarFile(path);
         }
         catch (final IOException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Cannot open " + path + ".", e);
+            LOGGER.log(ERROR, "Cannot open " + path + ".", e);
             return null;
         }
     }

@@ -37,8 +37,9 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Image utilities class.
@@ -131,8 +132,7 @@ public class ImageUtil {
             // important to catch Exception as sometime we got NPE here (inflater closed)
             catch (final Exception e) {
                 if (displayError)
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "Can't load image from " + url + ".", e);
+                    LOGGER.log(ERROR, "Can't load image from " + url + ".", e);
             }
         }
 
@@ -174,8 +174,7 @@ public class ImageUtil {
             }
             catch (final IOException e) {
                 if (displayError)
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "Can't load image from " + file + ".", e);
+                    LOGGER.log(ERROR, "Can't load image from " + file + ".", e);
             }
         }
 
@@ -201,8 +200,7 @@ public class ImageUtil {
             }
             catch (final Exception e) {
                 if (displayError)
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "Can't load image from stream " + input + ".", e);
+                    LOGGER.log(ERROR, "Can't load image from stream " + input + ".", e);
             }
         }
 
@@ -227,8 +225,7 @@ public class ImageUtil {
                 return ImageIO.write(image, format, new FileOutputStream(path));
             }
             catch (final IOException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Can't save image to " + path + ".", e);
+                LOGGER.log(ERROR, "Can't save image to " + path + ".", e);
             }
         }
 
@@ -245,8 +242,7 @@ public class ImageUtil {
                 return ImageIO.write(image, format, file);
             }
             catch (final IOException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Can't save image to " + file + ".", e);
+                LOGGER.log(ERROR, "Can't save image to " + file + ".", e);
             }
         }
 

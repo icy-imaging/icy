@@ -30,8 +30,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -240,7 +241,7 @@ class ARGBImageBuilder {
             }
             catch (final ExecutionException e) {
                 // warning
-                LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+                LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message, may be warning instead of error ?
             }
 
             // remove it

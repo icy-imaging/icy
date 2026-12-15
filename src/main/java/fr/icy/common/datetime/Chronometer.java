@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2010-2024. Institut Pasteur.
+ * Copyright (c) 2010-2026. Institut Pasteur.
  *
  * This file is part of Icy.
  * Icy is free software: you can redistribute it and/or modify
@@ -20,6 +20,8 @@ package fr.icy.common.datetime;
 
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.INFO;
+
 /**
  * This class provide a simple chronometer using Calendar.getInstance().getTimeInMillis();
  *
@@ -35,7 +37,8 @@ public class Chronometer {
     public Chronometer(final String descriptionString) {
         this.descriptionString = descriptionString;
         startTimeInNs = System.nanoTime();
-        LOGGER.info(descriptionString + ": chrono Started");
+        if (LOGGER.isLoggable(INFO))
+            LOGGER.log(INFO, descriptionString + ": chrono Started");
     }
 
     public long getNanos() {
@@ -43,11 +46,13 @@ public class Chronometer {
     }
 
     public void displayMs() {
-        LOGGER.info(descriptionString + "(ms): " + getNanos() / 1000000f);
+        if (LOGGER.isLoggable(INFO))
+            LOGGER.log(INFO, descriptionString + "(ms): " + getNanos() / 1000000f);
     }
 
     public void displayInSeconds() {
-        LOGGER.info(descriptionString + "(s): " + getNanos() / 1000000000f);
+        if (LOGGER.isLoggable(INFO))
+            LOGGER.log(INFO, descriptionString + "(s): " + getNanos() / 1000000000f);
     }
 
     @Override

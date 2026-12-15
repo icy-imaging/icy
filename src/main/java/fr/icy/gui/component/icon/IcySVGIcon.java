@@ -42,7 +42,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -94,7 +93,7 @@ public final class IcySVGIcon implements Icon {
         }
         catch (final IOException e) {
             // Should not occur
-            LOGGER.log(Level.SEVERE, "SVG could not be read.", e);
+            LOGGER.log(CustomLevel.ERROR, "SVG could not be read.", e);
         }
 
         if (svgDocument != null) {
@@ -316,7 +315,7 @@ public final class IcySVGIcon implements Icon {
                 }
             }
             catch (final IOException e) {
-                LOGGER.log(Level.SEVERE, "Badge SVG could not be read.", e);
+                LOGGER.log(CustomLevel.ERROR, "Badge SVG could not be read.", e);
             }
         }
 

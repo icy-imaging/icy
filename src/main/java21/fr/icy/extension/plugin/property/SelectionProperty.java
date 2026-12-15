@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 public abstract class SelectionProperty<V> extends Property<V> {
     private static final Logger LOGGER = Logger.getLogger(SelectionProperty.class.getName());
 
@@ -36,7 +38,8 @@ public abstract class SelectionProperty<V> extends Property<V> {
         super(name, description, defaultValue);
         this.options = List.copyOf(options);
         if (!this.options.contains(defaultValue)) {
-            LOGGER.warning("Value " + defaultValue + " is not a valid default value for " + name + ".");
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Value " + defaultValue + " is not a valid default value for " + name + ".");
             this.defaultValue = this.options.getFirst();
         }
     }
@@ -45,7 +48,8 @@ public abstract class SelectionProperty<V> extends Property<V> {
         super(name, defaultValue);
         this.options = List.copyOf(options);
         if (!this.options.contains(defaultValue)) {
-            LOGGER.warning("Value " + defaultValue + " is not a valid default value for " + name + ".");
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Value " + defaultValue + " is not a valid default value for " + name + ".");
             this.defaultValue = this.options.getFirst();
         }
     }

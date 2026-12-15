@@ -31,8 +31,9 @@ import org.w3c.dom.Node;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -73,8 +74,7 @@ public class XMLPreferences {
                 doc = XMLUtil.loadDocument(new File(filename));
             }
             catch (final Throwable t) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to load '" + filename + "' preferences file.", t);
+                LOGGER.log(ERROR, "Unable to load '" + filename + "' preferences file.", t);
                 // corrupted XML file
                 doc = null;
             }

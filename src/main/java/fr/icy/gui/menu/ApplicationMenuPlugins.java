@@ -35,24 +35,31 @@ import java.util.*;
  * @author Thomas Musset
  */
 public final class ApplicationMenuPlugins extends AbstractApplicationMenu {
-    private static final ApplicationMenuPlugins instance = new ApplicationMenuPlugins();
+    private static volatile ApplicationMenuPlugins instance = null;
 
     @Contract(pure = true)
     public static synchronized ApplicationMenuPlugins getInstance() {
+        if (instance == null)
+            instance = new ApplicationMenuPlugins();
         return instance;
     }
 
-    private final IcyMenuItem itemPluginsSettings;
+    //private final IcyMenuItem itemPluginsSettings;
     private final IcyMenuItem itemPluginsReload;
     //private final IcyMenuItem itemCatalog;
     //private final IcyTextFieldHint itemPluginSearch;
 
+    private final Map<String, JMenu> categoryMenuMap;
+
     private ApplicationMenuPlugins() {
         super("Plugins");
 
-        itemPluginsSettings = new IcyMenuItem(PreferencesActions.pluginPreferencesAction, IcySVG.SETTINGS);
+        //itemPluginsSettings = new IcyMenuItem(PreferencesActions.pluginPreferencesAction, IcySVG.SETTINGS);
         itemPluginsReload = new IcyMenuItem(GeneralActions.reloadPluginsAction, IcySVG.REPEAT);
+        itemPluginsReload.addActionListener(e -> setEnabled(false));
         //itemCatalog = new IcyMenuItem(GeneralActions.catalogAction, IcySVG.WIDGETS);
+
+        categoryMenuMap = new TreeMap<>();
 
         //itemPluginSearch = new IcyTextFieldHint(SVGIcon.SEARCH, "Search Plugin…");
         //itemPluginSearch.setEnabled(false);
@@ -69,14 +76,15 @@ public final class ApplicationMenuPlugins extends AbstractApplicationMenu {
     private void reloadPluginsMenu() {
         setEnabled(false);
         SwingUtilities.invokeLater(() -> {
+            categoryMenuMap.clear();
             removeAll();
 
-            add(itemPluginsSettings);
+            //add(itemPluginsSettings);
             add(itemPluginsReload);
             //add(itemCatalog);
             //add(itemPluginSearch);
 
-            final Set<PluginDescriptor> plugins = ExtensionLoader.getActionablePlugins();
+            final List<PluginDescriptor> plugins = ExtensionLoader.getActionablePluginsAlphabetical();
 
             addSeparator();
 
@@ -89,32 +97,19 @@ public final class ApplicationMenuPlugins extends AbstractApplicationMenu {
                 return;
             }
 
-            final Map<String, List<PluginDescriptor>> categoryListMap = new TreeMap<>();
             for (final PluginDescriptor descriptor : plugins) {
                 final String category = descriptor.getCategory();
 
-                if (categoryListMap.containsKey(category)) {
-                    final List<PluginDescriptor> pluginList = categoryListMap.get(category);
-                    if (!pluginList.contains(descriptor))
-                        pluginList.add(descriptor);
-                }
-                else {
-                    final List<PluginDescriptor> pluginList = new ArrayList<>();
-                    pluginList.add(descriptor);
-
-                    categoryListMap.put(category, pluginList);
-                }
+                final JMenu menu = getOrCreateCategoryMenu(category);
+                final IcyPluginMenuItem itemPlugin = new IcyPluginMenuItem(descriptor);
+                if (!descriptor.getDescription().isBlank())
+                    itemPlugin.setToolTipText("<html>" + descriptor.getDescription() + "</html>");
+                menu.add(itemPlugin);
             }
 
-            for (final Map.Entry<String, List<PluginDescriptor>> categoryListEntry : categoryListMap.entrySet()) {
-                final IcyMenu menuCategory = new IcyMenu(categoryListEntry.getKey(), IcySVG.FOLDER);
-                for (final PluginDescriptor plugin : categoryListEntry.getValue()) {
-                    final IcyPluginMenuItem itemPlugin = new IcyPluginMenuItem(plugin);
-                    if (!plugin.getDescription().isBlank())
-                        itemPlugin.setToolTipText("<html>" + plugin.getDescription() + "</html>");
-                    menuCategory.add(itemPlugin);
-                }
-                add(menuCategory);
+            for (final String menu : categoryMenuMap.keySet()) {
+                if (!menu.contains("/"))
+                    add(categoryMenuMap.get(menu));
             }
 
             setEnabled(true);
@@ -124,5 +119,27 @@ public final class ApplicationMenuPlugins extends AbstractApplicationMenu {
     @Override
     public void extensionLoaderChanged(final ExtensionLoader.ExtensionLoaderEvent e) {
         reloadPluginsMenu();
+    }
+
+    private JMenu getOrCreateCategoryMenu(final String category) {
+        if (categoryMenuMap.containsKey(category.toLowerCase(Locale.getDefault()))) {
+            return categoryMenuMap.get(category.toLowerCase(Locale.getDefault()));
+        }
+        else {
+            if (category.contains("/")) {
+                final String[] cs = category.split("/");
+                final String c = cs[cs.length - 1];
+                final JMenu menu = new IcyMenu(c, IcySVG.FOLDER);
+                final JMenu parent = getOrCreateCategoryMenu(String.join("/", Arrays.copyOf(cs, cs.length - 1)));
+                parent.add(menu);
+                categoryMenuMap.put(category.toLowerCase(Locale.getDefault()), menu);
+                return menu;
+            }
+            else {
+                final JMenu menu = new IcyMenu(category, IcySVG.FOLDER);
+                categoryMenuMap.put(category.toLowerCase(Locale.getDefault()), menu);
+                return menu;
+            }
+        }
     }
 }

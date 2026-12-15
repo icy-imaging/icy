@@ -38,6 +38,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * @author Stéphane Dallongeville
  * @author Thomas Musset
@@ -208,9 +210,9 @@ public class IcyUpdater {
         changeLogArea.setEditable(false);
         final JLabel changeLogTitleLabel = GuiUtil.createBoldLabel("Change log :");
 
-        for (final ElementDescriptor element : elements) {
-            LOGGER.config("Updating element: " + element.getName() + " version: " + element.getVersion().toShortString());
-        }
+        if (LOGGER.isLoggable(DEBUG))
+            for (final ElementDescriptor element : elements)
+                LOGGER.log(DEBUG, "Updating element: " + element.getName() + " version: " + element.getVersion().toShortString());
 
         final JList<Object> list = new JList<>(elements.toArray());
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -365,14 +367,14 @@ public class IcyUpdater {
             if (FileUtil.exists(updateName)) {
                 // replace updater
                 if (!FileUtil.rename(updateName, FileUtil.APPLICATION_DIRECTORY + FileUtil.separator + Updater.UPDATER_NAME, true)) {
-                    LOGGER.severe("Can't update 'Upater.jar', Update process can't continue.");
+                    LOGGER.log(ERROR, "Can't update 'Upater.jar', Update process can't continue.");
                     return false;
                 }
             }
 
             // this is not really needed…
             if (!canDoUpdate()) {
-                LOGGER.severe("Can't process update : some required files are missing.");
+                LOGGER.log(ERROR, "Can't process update : some required files are missing.");
                 return false;
             }
         }

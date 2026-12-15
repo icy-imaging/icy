@@ -58,7 +58,7 @@ public abstract class AbstractApplicationMenu extends JMenu implements GlobalSeq
         Icy.getMainInterface().addActiveSequenceListener(this);
     }
 
-    protected final void removeActiceSequenceListener() {
+    protected final void removeActiveSequenceListener() {
         Icy.getMainInterface().removeActiveSequenceListener(this);
     }
 

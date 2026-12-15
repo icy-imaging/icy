@@ -95,7 +95,8 @@ public class TaskFrameManager implements Runnable
     // we have to separate init as thread call the getMainInterface() method
     public void init()
     {
-        animThread.start();
+        if (animThread.getState() == Thread.State.NEW)
+            animThread.start();
     }
 
     public void addTaskWindow(final TaskFrame tFrame, final long showDelay, final long hideDelay)

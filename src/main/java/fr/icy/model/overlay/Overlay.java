@@ -45,6 +45,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 /**
  * Overlay class.<br>
  * <br>
@@ -226,7 +228,7 @@ public abstract class Overlay implements ChangeListener, Comparable<Overlay>, XM
 
                     if (!overlay.saveToXML(nodeOverlay)) {
                         XMLUtil.removeNode(node, nodeOverlay);
-                        LOGGER.severe(Overlay.class.getName() + " : The overlay " + overlay.getName() + " was not correctly saved to XML.");
+                        LOGGER.log(ERROR, Overlay.class.getName() + " : The overlay " + overlay.getName() + " was not correctly saved to XML.");
                     }
                 }
             }

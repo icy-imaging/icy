@@ -58,8 +58,9 @@ import java.awt.image.DataBufferByte;
 import java.awt.image.IndexColorModel;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * ROI Area type.<br>
@@ -591,13 +592,15 @@ public class ROI2DArea extends ROI2D {
                     }
                     catch (final OutOfMemoryError err) {
                         // can't create undo operation, show message and clear undo manager
-                        LOGGER.log(Level.WARNING, "Not enough memory to create undo point for ROI area change.", err);
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "Not enough memory to create undo point for ROI area change.", err);
                         if (sequence != null)
                             sequence.clearUndoManager();
                     }
                     catch (final InterruptedException e1) {
                         // can't create undo operation, show message and clear undo manager
-                        LOGGER.log(Level.WARNING, "Interrupted undo point creation for ROI area change.", e);
+                        if (LOGGER.isLoggable(WARNING))
+                            LOGGER.log(WARNING, "Interrupted undo point creation for ROI area change.", e);
                     }
 
                     // release save
@@ -879,7 +882,7 @@ public class ROI2DArea extends ROI2D {
                 rebuildVtkObjects();
             }
             catch (final IllegalArgumentException e) {
-                LOGGER.log(Level.SEVERE, "Couldn't rebuild VTK objects.", e);
+                LOGGER.log(ERROR, "Couldn't rebuild VTK objects.", e);
             }
             catch (final InterruptedException ie) {
                 // ignore
@@ -1041,7 +1044,7 @@ public class ROI2DArea extends ROI2D {
         }
         catch (final Error e) {
             // perhaps a "out of memory" error, restore back old bounds
-            LOGGER.log(Level.SEVERE, "can't enlarge ROI, no enough memory !", e);
+            LOGGER.log(ERROR, "can't enlarge ROI, no enough memory !", e);
         }
     }
 

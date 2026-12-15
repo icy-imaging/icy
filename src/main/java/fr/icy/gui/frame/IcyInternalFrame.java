@@ -21,6 +21,7 @@ package fr.icy.gui.frame;
 import fr.icy.gui.action.IcyAbstractAction;
 import fr.icy.gui.menu.MenuCallback;
 import fr.icy.io.ResourceUtil;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.SystemUtil;
 import fr.icy.system.thread.ThreadUtil;
 
@@ -30,7 +31,6 @@ import javax.swing.event.InternalFrameEvent;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.beans.PropertyVetoException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -181,8 +181,7 @@ public class IcyInternalFrame extends JInternalFrame {
                 setIcon(value);
             }
             catch (final PropertyVetoException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to minimize internal frame.", e);
+                LOGGER.log(CustomLevel.ERROR, "Unable to minimize internal frame.", e);
             }
         }
     }
@@ -202,8 +201,7 @@ public class IcyInternalFrame extends JInternalFrame {
                 setMaximum(value);
             }
             catch (final PropertyVetoException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to maximize internal frame.", e);
+                LOGGER.log(CustomLevel.ERROR, "Unable to maximize internal frame.", e);
             }
         }
     }

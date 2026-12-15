@@ -35,8 +35,9 @@ import java.io.File;
 import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -141,10 +142,10 @@ public class IcyExceptionHandler implements UncaughtExceptionHandler {
             if ((t instanceof OutOfMemoryError) || printStackStrace || ((current - lastErrorDialog) < ERROR_ANTISPAM_TIME)) {
                 if (plugin != null) {
                     final Logger pluginLogger = Logger.getLogger(plugin.getClassName());
-                    pluginLogger.log(Level.SEVERE, "An error occurred while plugin '" + plugin.getName() + "' was running.", t);
+                    pluginLogger.log(ERROR, "An error occurred while plugin '" + plugin.getName() + "' was running.", t);
                 }
                 else if (!StringUtil.isEmpty(devId))
-                    LOGGER.log(Level.SEVERE, "An error occurred while a plugin was running.", t);
+                    LOGGER.log(ERROR, "An error occurred while a plugin was running.", t);
             }
 
             // do report (anti spam protected)

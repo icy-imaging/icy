@@ -21,6 +21,8 @@ package fr.icy.common.geom.areax;
 import java.awt.geom.PathIterator;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 public abstract class CrossingsX {
     private static final Logger LOGGER = Logger.getLogger(CrossingsX.class.getName());
 
@@ -64,7 +66,8 @@ public abstract class CrossingsX {
             builder.append("  [").append(yranges[i]).append(", ").append(yranges[i + 1]).append("]\n\r");
         builder.append("]");
 
-        LOGGER.fine(builder.toString());
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, builder.toString());
 
         /*System.out.println("CrossingsX [");
         System.out.println("  bounds = [" + ylo + ", " + yhi + "]");

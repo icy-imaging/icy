@@ -41,6 +41,7 @@ import fr.icy.model.image.IcyBufferedImageEvent.IcyBufferedImageEventType;
 import fr.icy.model.lut.LUT;
 import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceIdImporter;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.SystemUtil;
 import fr.icy.system.preferences.GeneralPreferences;
 import fr.icy.system.thread.Processor;
@@ -61,7 +62,6 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -853,11 +853,11 @@ public class IcyBufferedImage extends BufferedImage implements IcyColorModelList
                 ImageCache.remove(this);
             }
             catch (final OutOfMemoryError e) {
-                LOGGER.log(Level.SEVERE, "Not enough memory to set image data back in memory.", e);
+                LOGGER.log(CustomLevel.ERROR, "Not enough memory to set image data back in memory.", e);
                 throw e;
             }
             catch (final Throwable e) {
-                LOGGER.log(Level.SEVERE, "Error while setting image data back in memory.", e);
+                LOGGER.log(CustomLevel.ERROR, "Error while setting image data back in memory.", e);
             }
         }
     }
@@ -1259,7 +1259,7 @@ public class IcyBufferedImage extends BufferedImage implements IcyColorModelList
         }
         catch (final Throwable e) {
             datalost = true;
-            LOGGER.log(Level.SEVERE, "Error while loading image data from cache.", e);
+            LOGGER.log(CustomLevel.ERROR, "Error while loading image data from cache.", e);
         }
 
         // should happen only for unmodified data
@@ -1278,7 +1278,7 @@ public class IcyBufferedImage extends BufferedImage implements IcyColorModelList
             else {
                 // data could not be loaded from cache but was correctly restored
                 if (datalost)
-                    LOGGER.severe("Image data could not be loaded from cache but was correctly restored (changes are lost).");
+                    LOGGER.log(CustomLevel.ERROR, "Image data could not be loaded from cache but was correctly restored (changes are lost).");
 
                 // save it in cache (not eternal here as this is default data)
                 saveRasterDataInCache(rasterData);
@@ -1311,7 +1311,7 @@ public class IcyBufferedImage extends BufferedImage implements IcyColorModelList
                 ImageCache.set(this, rasterData);
             }
             catch (final Throwable e) {
-                LOGGER.log(Level.SEVERE, "Error while saving image data in cache.", e);
+                LOGGER.log(CustomLevel.ERROR, "Error while saving image data in cache.", e);
             }
         }
     }
@@ -1384,7 +1384,7 @@ public class IcyBufferedImage extends BufferedImage implements IcyColorModelList
         }
         catch (final ClosedByInterruptException e) {
             // this one should never happen as loading is done in a separate thread (executor)
-            LOGGER.log(Level.SEVERE, "Image loading from ImageProvider was interrupted (further image won't be loaded).", e);
+            LOGGER.log(CustomLevel.ERROR, "Image loading from ImageProvider was interrupted (further image won't be loaded).", e);
 
             // we want to keep the interrupted state here
             Thread.currentThread().interrupt();
@@ -1392,7 +1392,8 @@ public class IcyBufferedImage extends BufferedImage implements IcyColorModelList
             return null;
         }
         catch (final Exception e) {
-            LOGGER.log(Level.WARNING, "Cannot get image from ImageProvider (possible data loss).", e);
+            if (LOGGER.isLoggable(CustomLevel.WARNING))
+                LOGGER.log(CustomLevel.WARNING, "Cannot get image from ImageProvider (possible data loss).", e);
 
             return null;
         }

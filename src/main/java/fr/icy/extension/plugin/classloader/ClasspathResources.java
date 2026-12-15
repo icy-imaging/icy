@@ -28,8 +28,9 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Class that builds a local classpath by loading resources from different
@@ -52,16 +53,15 @@ public class ClasspathResources extends JarResources {
      * Attempts to load a remote resource (jars, properties files, etc)
      */
     protected void loadRemoteResource(final @NonNull URL url) {
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Attempting to load a remote resource.");
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Attempting to load a remote resource.");
 
         if (url.toString().toLowerCase().endsWith(".jar")) {
             try {
                 loadJar(url);
             }
             catch (final IOException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "JarResources.loadJar(" + url + ") error.", e);
+                LOGGER.log(ERROR, "JarResources.loadJar(" + url + ") error.", e);
             }
             return;
         }
@@ -70,13 +70,13 @@ public class ClasspathResources extends JarResources {
             if (!collisionAllowed)
                 throw new JclException("Resource " + url + " already loaded");
 
-            if (LOGGER.isLoggable(Level.FINEST))
-                LOGGER.finest("Resource " + url + " already loaded; ignoring entry…");
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Resource " + url + " already loaded; ignoring entry…");
             return;
         }
 
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Loading remote resource.");
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Loading remote resource.");
 
         entryUrls.put(url.toString(), url);
     }
@@ -116,8 +116,8 @@ public class ClasspathResources extends JarResources {
      * folders
      */
     protected void loadResource(final String path) {
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Resource: " + path);
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Resource: " + path);
 
         final File fp = new File(path);
 
@@ -139,8 +139,7 @@ public class ClasspathResources extends JarResources {
                     loadJar(fol.toURI().toURL());
                 }
                 catch (final IOException e) {
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "JarResources.loadJar(" + fol.getAbsolutePath() + ") error.", e);
+                    LOGGER.log(ERROR, "JarResources.loadJar(" + fol.getAbsolutePath() + ") error.", e);
                 }
             }
             else
@@ -183,20 +182,19 @@ public class ClasspathResources extends JarResources {
             if (!collisionAllowed)
                 throw new JclException("Resource " + entryName + " already loaded");
 
-            if (LOGGER.isLoggable(Level.WARNING))
-                LOGGER.warning("Resource " + entryName + " already loaded; ignoring entry…");
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Resource " + entryName + " already loaded; ignoring entry…");
             return;
         }
 
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Loading resource: " + entryName);
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Loading resource: " + entryName);
 
         try {
             entryUrls.put(entryName, file.toURI().toURL());
         }
         catch (final Exception e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Error while loading: " + entryName + ".", e);
+            LOGGER.log(ERROR, "Error while loading: " + entryName + ".", e);
         }
     }
 
@@ -234,8 +232,8 @@ public class ClasspathResources extends JarResources {
      */
     public void unload(final String resource) {
         if (entryContents.containsKey(resource)) {
-            if (LOGGER.isLoggable(Level.FINEST))
-                LOGGER.finest("Removing resource " + resource);
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Removing resource " + resource);
             entryContents.remove(resource);
         }
         else

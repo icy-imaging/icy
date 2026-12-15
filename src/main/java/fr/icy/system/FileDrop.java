@@ -32,8 +32,9 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TooManyListenersException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * <p>
@@ -435,8 +436,7 @@ public class FileDrop {
                     }
                 }
                 catch (final IOException | UnsupportedFlavorException io) {
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "Unable to drop.", io);
+                    LOGGER.log(ERROR, "Unable to drop.", io);
                     evt.rejectDrop();
                 }
                 finally {
@@ -484,16 +484,14 @@ public class FileDrop {
                     list.add(file);
                 }
                 catch (final Exception ex) {
-                    if (LOGGER.isLoggable(Level.SEVERE))
-                        LOGGER.log(Level.SEVERE, "Unable to convert '" + line + "' to file.", ex);
+                    LOGGER.log(ERROR, "Unable to convert '" + line + "' to file.", ex);
                 }
             }
 
             return list.toArray(new File[0]);
         }
         catch (final IOException ex) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to create file array.", ex);
+            LOGGER.log(ERROR, "Unable to create file array.", ex);
         }
 
         return new File[0];
@@ -506,8 +504,7 @@ public class FileDrop {
             dt.addDropTargetListener(dropListener);
         }
         catch (final TooManyListenersException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Drop will not work due to previous error. Do you have another listener attached?", e);
+            LOGGER.log(ERROR, "Drop will not work due to previous error. Do you have another listener attached?", e);
         }
 
         // Listen for hierarchy changes and remove the drop target when the parent gets cleared out.

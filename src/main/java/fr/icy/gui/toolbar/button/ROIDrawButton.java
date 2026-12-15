@@ -77,7 +77,7 @@ public class ROIDrawButton extends IcyToggleButton {
             default -> type = "";
         }
 
-        setToolTipText(type + this.descriptor.getName());
+        setToolTipText("<html>" + type + this.descriptor.getName() + "<br><i>Hold Control to draw multiple ROIs</i></html>");
 
         // do it in background as loading icon can take sometime
         ThreadUtil.bgRun(() -> {

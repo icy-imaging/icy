@@ -43,8 +43,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -148,8 +149,7 @@ public class SystemUtil {
             return Runtime.getRuntime().exec(cmdArray, null, new File(dir));
         }
         catch (final IOException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to execute '" + Arrays.toString(cmdArray) + "'.", e);
+            LOGGER.log(ERROR, "Unable to execute '" + Arrays.toString(cmdArray) + "'.", e);
             return null;
         }
     }

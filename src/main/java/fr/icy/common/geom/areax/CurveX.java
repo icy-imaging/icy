@@ -21,8 +21,9 @@ package fr.icy.common.geom.areax;
 import java.awt.geom.IllegalPathStateException;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 public abstract class CurveX {
     private static final Logger LOGGER = Logger.getLogger(CurveX.class.getName());
@@ -835,7 +836,7 @@ public abstract class CurveX {
             final String message = "this == " + this + "\n" +
                     "that == " + that + "\n" +
                     "target range = " + yrange[0] + "=>" + yrange[1];
-            LOGGER.severe(message);
+            LOGGER.log(ERROR, message);
 
             throw new InternalError("backstepping from " + yrange[0] + " to " + y1);
         }
@@ -915,8 +916,8 @@ public abstract class CurveX {
             }
         }
         // double ymin = y1 * 1E-14;
-        if (ymin <= 0) {
-            LOGGER.config("ymin = " + ymin);
+        if (ymin <= 0 && LOGGER.isLoggable(DEBUG)) {
+            LOGGER.log(DEBUG, "ymin = " + ymin);
         }
         /*
          * System.out.println("s range = "+s0+" to "+s1);
@@ -944,7 +945,7 @@ public abstract class CurveX {
                         "t y range is " + yt0 + "=>" + yth + "\n" +
                         "ymin is " + ymin;
 
-                LOGGER.log(Level.SEVERE, message, t);
+                LOGGER.log(ERROR, message, t);
                 return 0;
             }
             if (ysh < yth) {
@@ -1021,7 +1022,7 @@ public abstract class CurveX {
             final double xs = this.XforT(s);
             final double ys = this.YforT(s);
             if (s == s0 || s == s1) {
-                LOGGER.severe("No s progress: s0 = " + s0 + "; s1 = " + s1);
+                LOGGER.log(ERROR, "No s progress: s0 = " + s0 + "; s1 = " + s1);
                 throw new InternalError("no s progress!");
             }
             if (t1 - t0 > TMIN) {
@@ -1029,7 +1030,7 @@ public abstract class CurveX {
                 final double xt = that.XforT(t);
                 final double yt = that.YforT(t);
                 if (t == t0 || t == t1) {
-                    LOGGER.severe("No t progress: t0 = " + t0 + "; t1 = " + t1);
+                    LOGGER.log(ERROR, "No t progress: t0 = " + t0 + "; t1 = " + t1);
                     throw new InternalError("no t progress!");
                 }
                 if (ys >= yt0 && yt >= ys0) {
@@ -1067,7 +1068,7 @@ public abstract class CurveX {
             final double xt = that.XforT(t);
             final double yt = that.YforT(t);
             if (t == t0 || t == t1) {
-                LOGGER.severe("No t progress: t0 = " + t0 + "; t1 = " + t1);
+                LOGGER.log(ERROR, "No t progress: t0 = " + t0 + "; t1 = " + t1);
                 throw new InternalError("no t progress!");
             }
             if (yt >= ys0) {
@@ -1096,7 +1097,7 @@ public abstract class CurveX {
                     s = s0 + s * (s1 - s0);
                     t = t0 + t * (t1 - t0);
                     if (s < 0 || s > 1 || t < 0 || t > 1) {
-                        LOGGER.severe("Uh oh! s < 0 or s > 1 or t < 0 or t > 1");
+                        LOGGER.log(ERROR, "Uh oh! s < 0 or s > 1 or t < 0 or t > 1");
                     }
                     final double y = (this.YforT(s) + that.YforT(t)) / 2;
                     if (y <= yrange[1] && y > yrange[0]) {

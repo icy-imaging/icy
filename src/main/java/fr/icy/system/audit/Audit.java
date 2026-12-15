@@ -37,8 +37,9 @@ import org.w3c.dom.Node;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * General audit tools class.
@@ -355,7 +356,8 @@ public class Audit {
                 }
                 catch (final IOException e) {
                     // can't unlink on web site, not a big deal…
-                    LOGGER.log(Level.WARNING, "Cannot unlink online user infos.", e);
+                    if (LOGGER.isLoggable(WARNING))
+                        LOGGER.log(WARNING, "Cannot unlink online user infos.", e);
                 }
             });
         }

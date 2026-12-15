@@ -32,6 +32,7 @@ import fr.icy.gui.listener.ActiveSequenceListener;
 import fr.icy.io.FileUtil;
 import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceEvent;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.SystemUtil;
 import fr.icy.system.thread.ThreadUtil;
 import org.jspecify.annotations.NonNull;
@@ -42,7 +43,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
 import java.util.Date;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -182,8 +182,7 @@ public class SequenceInfosPanel extends JPanel implements ActiveSequenceListener
                         SystemUtil.openFolder(FileUtil.getDirectory(pathField.getText()));
                     }
                     catch (final IOException e1) {
-                        if (LOGGER.isLoggable(Level.SEVERE))
-                            LOGGER.log(Level.SEVERE, "Unable to open folder: " + pathField.getText() + ".", e1);
+                        LOGGER.log(CustomLevel.ERROR, "Unable to open folder: " + pathField.getText() + ".", e1);
                     }
 
                     e.consume();

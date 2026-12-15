@@ -25,6 +25,8 @@ import fr.icy.gui.clipboard.Clipboard;
 import fr.icy.gui.clipboard.TransferableImage;
 import fr.icy.gui.frame.AboutFrame;
 import fr.icy.gui.frame.CatalogFrame;
+import fr.icy.gui.frame.progress.ProgressFrame;
+import fr.icy.gui.frame.progress.SuccessfullAnnounceFrame;
 import fr.icy.gui.viewer.Viewer;
 import fr.icy.model.image.ImageUtil;
 import fr.icy.model.sequence.Sequence;
@@ -34,6 +36,7 @@ import fr.icy.system.SystemUtil;
 import fr.icy.system.preferences.GeneralPreferences;
 import org.jspecify.annotations.NonNull;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.event.ActionEvent;
@@ -43,8 +46,9 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * General actions.
@@ -137,7 +141,7 @@ public final class GeneralActions {
                         return true;
                     }
                     catch (final Throwable e1) {
-                        LOGGER.log(Level.SEVERE, "Can't copy image to clipboard.", e1);
+                        LOGGER.log(ERROR, "Can't copy image to clipboard.", e1);
                     }
                 }
             }
@@ -170,7 +174,7 @@ public final class GeneralActions {
                 }
             }
             catch (final Throwable e1) {
-                LOGGER.log(Level.SEVERE, "Can't paste image from clipboard.", e1);
+                LOGGER.log(ERROR, "Can't paste image from clipboard.", e1);
             }
 
             return false;
@@ -308,6 +312,24 @@ public final class GeneralActions {
     ) {
         @Override
         public boolean doAction(final ActionEvent e) {
+            final ProgressFrame progress = new ProgressFrame("Reloading plugins...");
+
+            //final SplashScreenFrame splash = new SplashScreenFrame();
+            //splash.setVisible(true);
+
+            final ExtensionLoader.ExtensionLoaderListener handler = new ExtensionLoader.ExtensionLoaderListener() {
+                @Override
+                public void extensionLoaderChanged(final ExtensionLoader.ExtensionLoaderEvent e) {
+                    ExtensionLoader.removeListener(this);
+
+                    //splash.dispose();
+                    progress.close();
+                    new SuccessfullAnnounceFrame("Plugins reloaded successfully.", 5);
+                }
+            };
+
+            ExtensionLoader.addListener(handler);
+
             ExtensionLoader.reloadAsync();
             return true;
         }

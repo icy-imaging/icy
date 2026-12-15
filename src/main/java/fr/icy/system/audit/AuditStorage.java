@@ -33,8 +33,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -64,7 +65,8 @@ public class AuditStorage implements XMLPersistent {
             clean();
         }
         catch (final Exception e) {
-            LOGGER.log(Level.WARNING, "Can't load usage statistics data.", e);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Can't load usage statistics data.", e);
         }
 
         lastSaveTime = System.currentTimeMillis();
@@ -76,7 +78,8 @@ public class AuditStorage implements XMLPersistent {
             XMLPersistentHelper.saveToXML(this, FileUtil.getTempDirectory() + FileUtil.separator + AUDIT_FILENAME);
         }
         catch (final Exception e) {
-            LOGGER.log(Level.WARNING, "Can't save usage statistics data.", e);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Can't save usage statistics data.", e);
         }
     }
 
@@ -131,7 +134,8 @@ public class AuditStorage implements XMLPersistent {
         }
         catch (final Throwable t) {
             // ignore possible ClassNotFound error here…
-            LOGGER.log(Level.WARNING, "Can't get plugin descriptor.", t);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Can't get plugin descriptor.", t);
         }
 
         // ignore if no descriptor
@@ -159,7 +163,8 @@ public class AuditStorage implements XMLPersistent {
         }
         catch (final Throwable t) {
             // ignore possible ClassNotFound error here…
-            LOGGER.log(Level.WARNING, "Can't get plugin descriptor.", t);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, "Can't get plugin descriptor.", t);
         }
 
         // ignore if no descriptor

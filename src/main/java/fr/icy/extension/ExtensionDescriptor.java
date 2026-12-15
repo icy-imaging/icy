@@ -83,17 +83,20 @@ public final class ExtensionDescriptor {
             if (iconEntry != null) {
                 try (final InputStream is = jarFile.getInputStream(iconEntry)) {
                     if (is != null) {
-                        LOGGER.log(CustomLevel.DEBUG, "Loading icon from jar file (" + artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() + ")");
+                        if (LOGGER.isLoggable(CustomLevel.DEBUG))
+                            LOGGER.log(CustomLevel.DEBUG, "Loading icon from jar file (" + artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() + ")");
                         svg = new IcySVG(is.readAllBytes(), false);
                     }
                     else {
-                        LOGGER.log(CustomLevel.WARNING, "Unable to load icon from jar file (" + artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() + ")");
+                        if (LOGGER.isLoggable(CustomLevel.WARNING))
+                            LOGGER.log(CustomLevel.WARNING, "Unable to load icon from jar file (" + artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() + ")");
                         svg = IcySVG.EXTENSION_DEFAULT;
                     }
                 }
             }
             else {
-                LOGGER.log(CustomLevel.WARNING, "Unable to find icon from jar file (" + artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() + ")");
+                if (LOGGER.isLoggable(CustomLevel.WARNING))
+                    LOGGER.log(CustomLevel.WARNING, "Unable to find icon from jar file (" + artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion() + ")");
                 svg = IcySVG.EXTENSION_DEFAULT;
             }
         }

@@ -38,9 +38,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.zip.ZipFile;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -703,7 +704,7 @@ public class ClassUtil {
             jarFile = new JarFile(new File(fileName), true, ZipFile.OPEN_READ, Runtime.version());
         }
         catch (final IOException e) {
-            LOGGER.log(Level.SEVERE, "Cannot open " + fileName + ".", e);
+            LOGGER.log(ERROR, "Cannot open " + fileName + ".", e);
             return;
         }
 
@@ -813,7 +814,8 @@ public class ClassUtil {
         }
         catch (final Exception e) {
             // ignore
-            LOGGER.log(Level.WARNING, e.getLocalizedMessage(), e);
+            if (LOGGER.isLoggable(WARNING))
+                LOGGER.log(WARNING, e.getLocalizedMessage(), e); // TODO: replace with better message
         }
 
         return null;

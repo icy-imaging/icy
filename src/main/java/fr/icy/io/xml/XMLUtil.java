@@ -42,11 +42,12 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * XML utilities class (parse, read, create and write XML documents).
@@ -125,7 +126,7 @@ public class XMLUtil {
             result = transformerFactory.newTransformer();
         }
         catch (final TransformerConfigurationException e) {
-            LOGGER.log(Level.SEVERE, "Unable to create the XML transformer.", e);
+            LOGGER.log(ERROR, "Unable to create the XML transformer.", e);
             return null;
         }
 
@@ -209,7 +210,7 @@ public class XMLUtil {
     public static Document loadDocument(final String path, final AuthenticationInfo auth, final boolean showError) {
         if (StringUtil.isEmpty(path)) {
             if (showError)
-                LOGGER.severe("XMLUtil.loadDocument('" + path + "') error: empty path !");
+                LOGGER.log(ERROR, "XMLUtil.loadDocument('" + path + "') error: empty path !");
 
             return null;
         }
@@ -239,7 +240,7 @@ public class XMLUtil {
     public static Document loadDocument(final File f, final boolean showError) {
         if ((f == null) || !f.exists()) {
             if (showError)
-                LOGGER.severe("XMLUtil.loadDocument('" + f + "') error: file not found !");
+                LOGGER.log(ERROR, "XMLUtil.loadDocument('" + f + "') error: file not found !");
 
             return null;
         }
@@ -254,7 +255,7 @@ public class XMLUtil {
         }
         catch (final Exception e) {
             if (showError)
-                LOGGER.log(Level.SEVERE, "XMLUtil.loadDocument('" + f + "') error.", e);
+                LOGGER.log(ERROR, "XMLUtil.loadDocument('" + f + "') error.", e);
         }
 
         return null;
@@ -307,7 +308,7 @@ public class XMLUtil {
         }
 
         if (showError)
-            LOGGER.severe("XMLUtil.loadDocument('" + url + "') error.");
+            LOGGER.log(ERROR, "XMLUtil.loadDocument('" + url + "') error.");
 
         return null;
     }
@@ -324,7 +325,7 @@ public class XMLUtil {
                 return builder.parse(is);
             }
             catch (final Exception e) {
-                LOGGER.log(Level.SEVERE, "XMLUtil.loadDocument('" + is.toString() + "') error.", e);
+                LOGGER.log(ERROR, "XMLUtil.loadDocument('" + is.toString() + "') error.", e);
             }
         }
 
@@ -345,7 +346,7 @@ public class XMLUtil {
      */
     public static boolean saveDocument(final Document doc, final File f) {
         if ((doc == null) || (f == null)) {
-            LOGGER.severe("XMLUtil.saveDocument(…) error: specified document or file is null.");
+            LOGGER.log(ERROR, "XMLUtil.saveDocument(…) error: specified document or file is null.");
 
             return false;
         }
@@ -373,7 +374,7 @@ public class XMLUtil {
             return true;
         }
         catch (final Exception e) {
-            LOGGER.log(Level.SEVERE, "XMLUtil.saveDocument('" + f.getAbsolutePath() + "') error.", e);
+            LOGGER.log(ERROR, "XMLUtil.saveDocument('" + f.getAbsolutePath() + "') error.", e);
         }
 
         return false;
@@ -936,7 +937,7 @@ public class XMLUtil {
             if (e instanceof RuntimeException)
                 throw (RuntimeException) e;
 
-            LOGGER.log(Level.SEVERE, "XMLUtil.getAttributeBytesValue('" + attribute + "') error.", e);
+            LOGGER.log(ERROR, "XMLUtil.getAttributeBytesValue('" + attribute + "') error.", e);
             return null;
         }
     }
@@ -1098,7 +1099,7 @@ public class XMLUtil {
             if (e instanceof RuntimeException)
                 throw (RuntimeException) e;
 
-            LOGGER.log(Level.SEVERE, "XMLUtil.getBytesValue(" + element + ", " + Arrays.toString(def) + ") error.", e);
+            LOGGER.log(ERROR, "XMLUtil.getBytesValue(" + element + ", " + Arrays.toString(def) + ") error.", e);
             return null;
         }
     }
@@ -1179,7 +1180,7 @@ public class XMLUtil {
             if (e instanceof RuntimeException)
                 throw (RuntimeException) e;
 
-            LOGGER.log(Level.SEVERE, "XMLUtil.getElementBytesValue(" + node + ", " + name + ", " + Arrays.toString(def) + ") error.", e);
+            LOGGER.log(ERROR, "XMLUtil.getElementBytesValue(" + node + ", " + name + ", " + Arrays.toString(def) + ") error.", e);
             return null;
         }
     }
@@ -1252,7 +1253,7 @@ public class XMLUtil {
             if (e instanceof RuntimeException)
                 throw (RuntimeException) e;
 
-            LOGGER.log(Level.SEVERE, "XMLUtil.getGenericElementBytesValue(" + node + ", " + type + ", " + name + ", " + Arrays.toString(def) + ") error.", e);
+            LOGGER.log(ERROR, "XMLUtil.getGenericElementBytesValue(" + node + ", " + type + ", " + name + ", " + Arrays.toString(def) + ") error.", e);
             return null;
         }
     }

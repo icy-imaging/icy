@@ -27,8 +27,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.*;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Thread utilities class.
@@ -186,8 +187,7 @@ public class ThreadUtil {
                 IcyExceptionHandler.handleException(e.getTargetException(), true);
             }
             catch (final InterruptedException e) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Unable to invoke now.", e);
+                LOGGER.log(ERROR, "Unable to invoke now.", e);
             }
         }
     }

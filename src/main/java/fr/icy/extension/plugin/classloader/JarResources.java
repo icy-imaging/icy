@@ -33,11 +33,12 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.*;
 import java.util.jar.JarEntry;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * JarResources reads jar files and loads the class content/bytes in a HashMap
@@ -140,8 +141,8 @@ public class JarResources {
         final String filePath = file.getAbsolutePath();
         final String urlPrefix = "jar:" + file.toURI() + "!/";
 
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Loading jar: " + filePath);
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Loading jar: " + filePath);
 
         // we don't care about JAR specific information so just use ZipFile here
         final ZipFile zipFile = new ZipFile(file);
@@ -166,8 +167,8 @@ public class JarResources {
                     if (!collisionAllowed)
                         throw new JclException("Class/Resource " + name + " already loaded");
 
-                    if (LOGGER.isLoggable(Level.FINEST))
-                        LOGGER.finest("Class/Resource " + name + " already loaded; ignoring entry…");
+                    if (LOGGER.isLoggable(TRACE))
+                        LOGGER.log(TRACE, "Class/Resource " + name + " already loaded; ignoring entry…");
                     continue;
                 }
 
@@ -178,8 +179,8 @@ public class JarResources {
                     entryUrls.put(name, uri.toURL());
                 }
                 catch (final URISyntaxException e) {
-                    if (LOGGER.isLoggable(Level.WARNING))
-                        LOGGER.log(Level.WARNING, "Cannot load resource with URI: " + name + ". Trying with URL…", e);
+                    if (LOGGER.isLoggable(WARNING))
+                        LOGGER.log(WARNING, "Cannot load resource with URI: " + name + ". Trying with URL…", e);
                     // Trying with direct URL (DEPRECATED SINCE JDK 20)
                     final URL url = new URL(urlPrefix + name);
                     entryUrls.put(name, url);
@@ -195,8 +196,8 @@ public class JarResources {
             }
             catch (final IOException e) {
                 // not important
-                if (LOGGER.isLoggable(Level.WARNING))
-                    LOGGER.log(Level.WARNING, "JarResources.loadJar(" + filePath + ") error.", e);
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "JarResources.loadJar(" + filePath + ") error.", e);
             }
         }
 
@@ -222,8 +223,8 @@ public class JarResources {
             return;
         }
 
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Loading jar: " + url.toString());
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Loading jar: " + url.toString());
 
         final String urlPrefix = "jar:" + url.toString() + "!/";
         BufferedInputStream bis = null;
@@ -242,8 +243,8 @@ public class JarResources {
 
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
-                if (LOGGER.isLoggable(Level.FINEST))
-                    LOGGER.finest(dump(entry));
+                if (LOGGER.isLoggable(TRACE))
+                    LOGGER.log(TRACE, dump(entry));
 
                 if (entry.isDirectory())
                     continue;
@@ -258,8 +259,8 @@ public class JarResources {
                     if (!collisionAllowed)
                         throw new JclException("Class/Resource " + name + " already loaded");
 
-                    if (LOGGER.isLoggable(Level.FINEST))
-                        LOGGER.finest("Class/Resource " + name + " already loaded; ignoring entry…");
+                    if (LOGGER.isLoggable(TRACE))
+                        LOGGER.log(TRACE, "Class/Resource " + name + " already loaded; ignoring entry…");
                     continue;
                 }
 
@@ -270,12 +271,11 @@ public class JarResources {
         }
         // catch (NullPointerException e)
         // {
-        // if (logger.isLoggable(Level.FINEST))
-        // logger.finest("Done loading.");
+        // if (LOGGER.isLoggable(TRACE))
+        // LOGGER.log(TRACE, "Done loading.");
         // }
         catch (final URISyntaxException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
+            LOGGER.log(ERROR, e.getLocalizedMessage(), e); // TODO: replace with better message
         }
         finally {
             if (zis != null) {
@@ -284,8 +284,8 @@ public class JarResources {
                 }
                 catch (final IOException e) {
                     // not important
-                    if (LOGGER.isLoggable(Level.WARNING))
-                        LOGGER.log(Level.WARNING, "JarResources.loadJar(" + url + ") error.", e);
+                    if (LOGGER.isLoggable(WARNING))
+                        LOGGER.log(WARNING, "JarResources.loadJar(" + url + ") error.", e);
                 }
             }
 
@@ -295,8 +295,8 @@ public class JarResources {
                 }
                 catch (final IOException e) {
                     // not important
-                    if (LOGGER.isLoggable(Level.WARNING))
-                        LOGGER.log(Level.WARNING, "JarResources.loadJar(" + url + ") error.", e);
+                    if (LOGGER.isLoggable(WARNING))
+                        LOGGER.log(WARNING, "JarResources.loadJar(" + url + ") error.", e);
                 }
             }
         }
@@ -310,8 +310,8 @@ public class JarResources {
         final JarEntry jarEntry = uc.getJarEntry();
 
         if (jarEntry != null) {
-            if (LOGGER.isLoggable(Level.FINEST))
-                LOGGER.finest(dump(jarEntry));
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, dump(jarEntry));
 
             return NetworkUtil.download(uc.getInputStream(), jarEntry.getSize(), null);
         }
@@ -324,13 +324,13 @@ public class JarResources {
             if (!collisionAllowed)
                 throw new JclException("Class/Resource " + name + " already loaded");
 
-            if (LOGGER.isLoggable(Level.FINEST))
-                LOGGER.finest("Class/Resource " + name + " already loaded; ignoring entry…");
+            if (LOGGER.isLoggable(TRACE))
+                LOGGER.log(TRACE, "Class/Resource " + name + " already loaded; ignoring entry…");
             return;
         }
 
-        if (LOGGER.isLoggable(Level.FINEST))
-            LOGGER.finest("Entry Name: " + name + ", " + "Entry Size: " + content.length);
+        if (LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Entry Name: " + name + ", " + "Entry Size: " + content.length);
 
         // add to internal resource HashMap
         entryContents.put(name, content);

@@ -22,6 +22,7 @@ import fr.icy.gui.action.GeneralActions;
 import fr.icy.gui.component.icon.IcySVG;
 import fr.icy.gui.component.menu.IcyMenuItem;
 import fr.icy.network.NetworkUtil;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.UserUtil;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
@@ -31,7 +32,6 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.IOException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -80,8 +80,7 @@ public final class ApplicationMenuHelp extends AbstractApplicationMenu {
                     Desktop.getDesktop().open(log);
             }
             catch (final IOException ex) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "An error occurred while opening log file.", ex);
+                LOGGER.log(CustomLevel.ERROR, "An error occurred while opening log file.", ex);
             }
         });
         add(itemShowLog);

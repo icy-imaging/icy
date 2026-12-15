@@ -29,6 +29,7 @@ import fr.icy.gui.component.ComponentUtil;
 import fr.icy.gui.frame.IcyFrame;
 import fr.icy.io.FileUtil;
 import fr.icy.network.NetworkUtil;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.SystemUtil;
 import fr.icy.system.thread.ThreadUtil;
 import org.jspecify.annotations.NonNull;
@@ -42,7 +43,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -149,8 +149,7 @@ public class PluginDetailPanel extends IcyFrame implements HyperlinkListener {
                             SystemUtil.openFolder(FileUtil.getDirectory(path));
                     }
                     catch (final IOException e1) {
-                        if (LOGGER.isLoggable(Level.SEVERE))
-                            LOGGER.log(Level.SEVERE, "Unable to open folder.", e1);
+                        LOGGER.log(CustomLevel.ERROR, "Unable to open folder.", e1);
                     }
 
                     e.consume();

@@ -219,7 +219,7 @@ public abstract class PluginListPreferencePanel extends PreferencePanel implemen
                             return getStateValue(plugin);
 
                         case 5:
-                            return Boolean.valueOf(isActive(plugin));
+                            return isActive(plugin);
                     }
                 }
 
@@ -233,14 +233,17 @@ public abstract class PluginListPreferencePanel extends PreferencePanel implemen
 
                     if (columnIndex == 5) {
                         if (aValue instanceof Boolean)
-                            setActive(plugin, ((Boolean) aValue).booleanValue());
+                            setActive(plugin, (Boolean) aValue);
                     }
                 }
             }
 
             @Override
             public boolean isCellEditable(final int row, final int column) {
-                return (column == 5);
+                if (column == 5)
+                    return false; // TODO: modify this when disable function implemented
+                else
+                    return false;
             }
 
             @Override
@@ -383,10 +386,11 @@ public abstract class PluginListPreferencePanel extends PreferencePanel implemen
     }
 
     protected boolean isActive(final PluginDescriptor plugin) {
-        return false;
+        return plugin.isEnabled();
     }
 
     protected void setActive(final PluginDescriptor plugin, final boolean value) {
+        plugin.setEnabled(value);
     }
 
     protected abstract void doAction1();

@@ -26,13 +26,13 @@ import fr.icy.gui.frame.progress.FailedAnnounceFrame;
 import fr.icy.gui.main.MainFrame;
 import fr.icy.gui.viewer.Viewer;
 import fr.icy.model.cache.ImageCache;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.preferences.ApplicationPreferences;
 import fr.icy.system.preferences.GeneralPreferences;
 import org.jetbrains.annotations.Contract;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -75,8 +75,7 @@ public final class EHCacheButton extends IcyToggleButton implements ActionListen
                 ok = ImageCache.shutDownIfEmpty();
         }
         catch (final Exception e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Unable to init/shutdown image cache.", e);
+            LOGGER.log(CustomLevel.ERROR, "Unable to init/shutdown image cache.", e);
         }
 
         // failed to change virtual mode state ?

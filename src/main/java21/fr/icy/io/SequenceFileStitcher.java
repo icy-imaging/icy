@@ -42,8 +42,9 @@ import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * This class is an utility class aim to help in grouping a list of <i>file path</i> representing image to form a complete and valid Sequence.
@@ -1334,7 +1335,8 @@ public class SequenceFileStitcher {
             // normally we want the equality here
             if ((mt * mz * mc * my * mx) != size) {
                 // note that this can happen when thread is interrupted so just put a warning here
-                LOGGER.warning("Number of image doesn't match: " + size + " (expected = " + (mt * mz * mc * my * mx) + ")");
+                if (LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Number of image doesn't match: " + size + " (expected = " + (mt * mz * mc * my * mx) + ")");
             }
 
             // store final sequence dimension
@@ -1979,7 +1981,7 @@ public class SequenceFileStitcher {
             if (t instanceof ClosedByInterruptException)
                 throw (ClosedByInterruptException) t;
 
-            LOGGER.log(Level.SEVERE, t.getLocalizedMessage(), t);
+            LOGGER.log(ERROR, t.getLocalizedMessage(), t); // TODO: replace with better message
             return null;
         }
     }

@@ -22,6 +22,8 @@ import java.util.Comparator;
 import java.util.Objects;
 import java.util.logging.Logger;
 
+import static fr.icy.shared.logging.CustomLevel.*;
+
 public abstract class AreaOpX {
     private static final Logger LOGGER = Logger.getLogger(AreaOpX.class.getName());
 
@@ -330,20 +332,23 @@ public abstract class AreaOpX {
             }
             // assert(getState() == AreaOp.RSTAG_OUTSIDE);
             if (getState() != AreaOpX.RSTAG_OUTSIDE) {
-                LOGGER.fine("Still inside at end of active edge list!");
-                LOGGER.fine("num curves = " + (right - left));
-                LOGGER.fine("num links = " + links.size());
-                LOGGER.fine("y top = " + yrange[0]);
-                if (right < numedges)
-                    LOGGER.fine("y top of next curve = " + edgelist[right].getCurve().getYTop());
-                else
-                    LOGGER.fine("no more curves");
+                if (LOGGER.isLoggable(TRACE)) {
+                    LOGGER.log(TRACE, "Still inside at end of active edge list!");
+                    LOGGER.log(TRACE, "num curves = " + (right - left));
+                    LOGGER.log(TRACE, "num links = " + links.size());
+                    LOGGER.log(TRACE, "y top = " + yrange[0]);
+                    if (right < numedges)
+                        LOGGER.log(TRACE, "y top of next curve = " + edgelist[right].getCurve().getYTop());
+                    else
+                        LOGGER.log(TRACE, "no more curves");
+                }
                 for (cur = left; cur < right; cur++) {
                     e = edgelist[cur];
-                    LOGGER.fine(e.toString());
+                    if (LOGGER.isLoggable(TRACE))
+                        LOGGER.log(TRACE, e.toString());
                     final int eq = e.getEquivalence();
-                    if (eq != 0)
-                        LOGGER.fine("  was equal to " + eq + "…");
+                    if (eq != 0 && LOGGER.isLoggable(TRACE))
+                        LOGGER.log(TRACE, "  was equal to " + eq + "…");
                 }
             }
             chains = resolveLinks(subcurves, chains, links);
@@ -466,8 +471,8 @@ public abstract class AreaOpX {
                 nextlink = linklist[curlink + 1];
             }
         }
-        if ((newChains.size() & 1) != 0)
-            LOGGER.fine("Odd number of chains!");
+        if ((newChains.size() & 1) != 0 && LOGGER.isLoggable(TRACE))
+            LOGGER.log(TRACE, "Odd number of chains!");
         return newChains;
     }
 

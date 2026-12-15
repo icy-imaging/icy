@@ -21,6 +21,7 @@ package fr.icy.gui.frame.error;
 import fr.icy.gui.frame.IcyFrame;
 import fr.icy.gui.frame.TitledFrame;
 import fr.icy.gui.frame.progress.ProgressFrame;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.IcyExceptionHandler;
 
 import javax.swing.*;
@@ -28,7 +29,6 @@ import javax.swing.text.BadLocationException;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -74,8 +74,7 @@ public class ErrorReportFrame extends TitledFrame implements ActionListener {
                 IcyExceptionHandler.report(panel.getReportMessage());
             }
             catch (final BadLocationException ex) {
-                if (LOGGER.isLoggable(Level.SEVERE))
-                    LOGGER.log(Level.SEVERE, "Error while reporting error.", ex);
+                LOGGER.log(CustomLevel.ERROR, "Error while reporting error.", ex);
             }
             finally {
                 progressFrame.close();

@@ -21,6 +21,7 @@ package fr.icy.gui.component.icon;
 import fr.icy.Icy;
 import fr.icy.gui.LookAndFeelUtil;
 import fr.icy.io.ResourceUtil;
+import fr.icy.shared.logging.CustomLevel;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 
@@ -29,7 +30,6 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -258,8 +258,7 @@ public final class IcySVG {
                 data = is.readAllBytes();
         }
         catch (final IOException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Cannot open SVG resource: " + resourcePath + ".", e);
+            LOGGER.log(CustomLevel.ERROR, "Cannot open SVG resource: " + resourcePath + ".", e);
         }
         this.data = data;
     }
@@ -275,8 +274,7 @@ public final class IcySVG {
             data = is.readAllBytes();
         }
         catch (final IOException e) {
-            if (LOGGER.isLoggable(Level.SEVERE))
-                LOGGER.log(Level.SEVERE, "Cannot open SVG file: " + path + ".", e);
+            LOGGER.log(CustomLevel.ERROR, "Cannot open SVG file: " + path + ".", e);
         }
         this.data = data;
     }

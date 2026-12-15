@@ -33,8 +33,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * @author Stéphane Dallongeville
@@ -225,11 +226,11 @@ public class WebInterface {
             try {
                 final String result = NetworkUtil.postData(BASE_URL, values);
 
-                if (result == null)
-                    LOGGER.warning("Error while reporting data, verifying your internet connection.");
+                if (result == null && LOGGER.isLoggable(WARNING))
+                    LOGGER.log(WARNING, "Error while reporting data, verifying your internet connection.");
             }
             catch (final IOException e) {
-                LOGGER.log(Level.SEVERE, "Error while reporting data.", e);
+                LOGGER.log(ERROR, "Error while reporting data.", e);
             }
         });
     }
