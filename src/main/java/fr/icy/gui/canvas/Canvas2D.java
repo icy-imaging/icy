@@ -26,6 +26,7 @@ import fr.icy.common.math.MathUtil;
 import fr.icy.common.math.MultiSmoothMover;
 import fr.icy.common.math.SmoothMover;
 import fr.icy.common.string.StringUtil;
+import fr.icy.extension.kernel.roi.roi2d.ROI2DArea;
 import fr.icy.extension.plugin.PluginDescriptor;
 import fr.icy.gui.EventUtil;
 import fr.icy.gui.GraphicsUtil;
@@ -2081,9 +2082,26 @@ public class Canvas2D extends IcyCanvas2D {
          * Return true if event should be consumed.
          */
         boolean onMouseReleased(final boolean consumed, final boolean left, final boolean right, final boolean control) {
+            // Force the ROI tool to be unselected if the control key is not pressed while releasing the mouse button
+            if (!control && ROITool != null) {
+                ROIBar.getInstance().unselectROITool(); // TODO: Make this more robust than calling directly the ROIBar component
+                ROITool = null;
+            }
+
+            final Sequence seq = getSequence();
+            // TODO: Ugly patch to force ROI2DArea to quit editing mode if the ROI was just created (prevent from drawing in the same ROI indefinitely)
+            if (seq != null) {
+                final ROI roi = seq.getSelectedROI();
+                if (roi instanceof final ROI2DArea roi2d) {
+                    if (roi2d.isCreating()) {
+                        seq.setSelectedROI(null);
+                    }
+                }
+            }
+
             // area selection ?
             if (areaSelection) {
-                final Sequence seq = getSequence();
+                //final Sequence seq = getSequence();
 
                 if (seq != null) {
                     final List<ROI> rois = seq.getROIs();
