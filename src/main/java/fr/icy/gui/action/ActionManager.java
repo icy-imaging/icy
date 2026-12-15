@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2010-2024. Institut Pasteur.
+ * Copyright (c) 2010-2026. Institut Pasteur.
  *
  * This file is part of Icy.
  * Icy is free software: you can redistribute it and/or modify
@@ -109,7 +109,7 @@ public final class ActionManager {
                 }
             };
 
-            // listen these event
+            // listen these events
             Icy.getMainInterface().addGlobalROIListener(globalROIListener);
         }
 
@@ -136,7 +136,7 @@ public final class ActionManager {
                 }
             };
 
-            // listen these event
+            // listen these events
             Icy.getMainInterface().addGlobalSequenceListener(globalSequenceListener);
         }
 
@@ -166,7 +166,7 @@ public final class ActionManager {
                 }
             };
 
-            // listen these event
+            // listen these events
             Icy.getMainInterface().addGlobalViewerListener(globalViewerListener);
         }
     }

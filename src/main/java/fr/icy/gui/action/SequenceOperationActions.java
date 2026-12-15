@@ -1069,7 +1069,7 @@ public final class SequenceOperationActions {
 
     public static final @NonNull IcyAbstractAction undoAction = new IcyAbstractAction(
             "Undo",
-            "Undo last operation (Ctrl+Z)",
+            "Undo last operation",
             KeyEvent.VK_Z,
             SystemUtil.getMenuCtrlMaskEx()
     ) {
@@ -1091,7 +1091,7 @@ public final class SequenceOperationActions {
 
     public static final @NonNull IcyAbstractAction redoAction = new IcyAbstractAction(
             "Redo",
-            "Redo last operation (Ctrl+Y)",
+            "Redo last operation",
             KeyEvent.VK_Y,
             SystemUtil.getMenuCtrlMaskEx()
     ) {

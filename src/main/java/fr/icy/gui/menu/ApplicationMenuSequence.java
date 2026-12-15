@@ -26,16 +26,19 @@ import fr.icy.gui.component.icon.IcySVG;
 import fr.icy.gui.component.menu.IcyMenu;
 import fr.icy.gui.component.menu.IcyMenuItem;
 import fr.icy.gui.component.menu.IcyRadioButtonMenuItem;
+import fr.icy.gui.undo.IcyUndoManager;
+import fr.icy.gui.undo.IcyUndoManagerListener;
 import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceEvent;
 import fr.icy.system.thread.ThreadUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
 /**
  * @author Thomas Musset
  */
-public final class ApplicationMenuSequence extends AbstractApplicationMenu {
+public final class ApplicationMenuSequence extends AbstractApplicationMenu implements IcyUndoManagerListener {
     private static ApplicationMenuSequence instance = null;
 
     public static synchronized ApplicationMenuSequence getInstance() {
@@ -45,20 +48,28 @@ public final class ApplicationMenuSequence extends AbstractApplicationMenu {
         return instance;
     }
 
+    private @Nullable IcyUndoManager undoManager;
+
+    private final Runnable refresher;
+
     private final IcyMenu menuConversion;
     private final IcyMenu menuRawConversion;
     private final IcyMenu menuExtractChannel;
     private final IcyMenu menuRemoveChannel;
 
+    private final IcyMenuItem itemUndo;
+    private final IcyMenuItem itemRedo;
     private final IcyMenuItem itemExtractAllChannels;
 
     private ApplicationMenuSequence() {
         super("Sequence");
 
-        final IcyMenuItem itemUndo = new IcyMenuItem(SequenceOperationActions.undoAction, IcySVG.UNDO);
+        refresher = this::refreshActions;
+
+        itemUndo = new IcyMenuItem(SequenceOperationActions.undoAction, IcySVG.UNDO);
         add(itemUndo);
 
-        final IcyMenuItem itemRedo = new IcyMenuItem(SequenceOperationActions.redoAction, IcySVG.REDO);
+        itemRedo = new IcyMenuItem(SequenceOperationActions.redoAction, IcySVG.REDO);
         add(itemRedo);
 
         addSeparator();
@@ -212,13 +223,52 @@ public final class ApplicationMenuSequence extends AbstractApplicationMenu {
         });
     }
 
+    private void refreshActions() {
+        ThreadUtil.invokeNow(() -> {
+            if (undoManager != null) {
+                itemUndo.setEnabled(undoManager.canUndo());
+                itemRedo.setEnabled(undoManager.canRedo());
+            }
+            else {
+                itemUndo.setEnabled(false);
+                itemRedo.setEnabled(false);
+            }
+        });
+    }
+
+    private void setUndoManager(final @Nullable IcyUndoManager value) {
+        if (undoManager != value) {
+            if (undoManager != null)
+                undoManager.removeListener(this);
+
+            undoManager = value;
+
+            if (undoManager != null)
+                undoManager.addListener(this);
+
+            // refresh actions
+            ThreadUtil.bgRunSingle(refresher);
+        }
+    }
+
     @Override
     public void sequenceActivated(final Sequence sequence) {
         reloadSequenceMenu();
+
+        if (sequence == null)
+            setUndoManager(null);
+        else
+            setUndoManager(sequence.getUndoManager());
     }
 
     @Override
     public void activeSequenceChanged(final SequenceEvent event) {
         reloadSequenceMenu();
+    }
+
+    @Override
+    public void undoManagerChanged(final IcyUndoManager source) {
+        // refresh actions
+        ThreadUtil.bgRunSingle(refresher);
     }
 }
