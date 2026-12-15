@@ -69,15 +69,12 @@ public class ROIDrawButton extends IcyToggleButton {
         if (!this.descriptor.isInstanceOf(PluginROI.class))
             throw new IllegalArgumentException("PluginROI must be instance of " + PluginROI.class.getName());
 
-        final String type;
         final IcyROIPlugin annotation = this.descriptor.getPluginClass().getAnnotation(IcyROIPlugin.class);
         switch (annotation.type()) {
-            case ROI2D -> type = "2D ";
-            case ROI3D -> type = "3D ";
-            default -> type = "";
+            case ROI2D -> setToolTipText("<html>2D " + this.descriptor.getName() + "<br><i>Hold Control to draw multiple ROIs</i></html>");
+            case ROI3D -> setToolTipText("<html>3D " + this.descriptor.getName() + "<br><i>Hold Control to draw multiple ROIs</i></html>");
+            default -> setToolTipText("<html>" + this.descriptor.getName() + "</html>");
         }
-
-        setToolTipText("<html>" + type + this.descriptor.getName() + "<br><i>Hold Control to draw multiple ROIs</i></html>");
 
         // do it in background as loading icon can take sometime
         ThreadUtil.bgRun(() -> {
