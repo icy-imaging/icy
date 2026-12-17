@@ -31,6 +31,7 @@ import fr.icy.model.roi.ROI;
 import fr.icy.model.sequence.DimensionId;
 import fr.icy.model.sequence.Sequence;
 import fr.icy.model.sequence.SequenceUtil;
+import fr.icy.shared.logging.CustomLevel;
 import fr.icy.system.SystemUtil;
 import fr.icy.system.thread.ThreadUtil;
 import org.jetbrains.annotations.Contract;
@@ -45,6 +46,9 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.logging.Logger;
+
+import static fr.icy.shared.logging.CustomLevel.*;
 
 /**
  * Actions for the "Sequence Operation" tab.
@@ -353,6 +357,8 @@ public final class SequenceOperationActions {
     }
 
     public static final class ToggleVirtualSequenceAction extends IcyAbstractAction {
+        private static final Logger LOGGER = Logger.getLogger(ToggleVirtualSequenceAction.class.getName());
+
         public ToggleVirtualSequenceAction(final boolean selected) {
             super(
                     "Virtual",
@@ -372,6 +378,8 @@ public final class SequenceOperationActions {
             final JToggleButton btn = (e.getSource() instanceof JToggleButton) ? (JToggleButton) e.getSource() : null;
             final boolean value = (btn != null) ? btn.isSelected() : isSelected();
 
+            LOGGER.log(DEBUG, "Setting virtual mode to " + value);
+
             final Sequence sequence = Icy.getMainInterface().getActiveSequence();
             boolean result;
             String errMess = "";
@@ -385,22 +393,24 @@ public final class SequenceOperationActions {
             }
             catch (final OutOfMemoryError error) {
                 errMess = "Not enough available memory to put back the sequence in memory (still in virtual state).";
+                LOGGER.log(ERROR, errMess, error);
                 result = false;
             }
             catch (final UnsupportedOperationException error) {
-                errMess = "Image cache engine is disable.";
+                errMess = "Image cache engine was unable to do the operation.";
+                LOGGER.log(ERROR, errMess, error);
                 result = false;
             }
             catch (final Throwable error) {
-                errMess = error.getMessage();
+                errMess = "An error occurred while changing virtual mode.";
+                LOGGER.log(ERROR, errMess, error);
                 result = false;
             }
 
             // restore previous state if operation failed
             if (!result) {
                 // display error
-                if (!value)
-                    new FailedAnnounceFrame(errMess);
+                new FailedAnnounceFrame(errMess);
 
                 // revert to original state
                 if (btn != null)

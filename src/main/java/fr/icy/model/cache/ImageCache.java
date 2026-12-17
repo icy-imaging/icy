@@ -214,7 +214,7 @@ public final class ImageCache {
 
     private static void checkCacheLoaded() throws RuntimeException {
         if (!isInit()) {
-            throw new RuntimeException("Cache module is not been enabled. Check launch parameters!");
+            throw new RuntimeException("Cache module has not been initialized. Check launch parameters!");
         }
     }
 

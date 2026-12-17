@@ -385,12 +385,16 @@ public final class Icy {
         nativeLibrariesInit();
 
         // image cache disabled from command line ?
-        if (isCacheDisabled())
-            if (LOGGER.isLoggable(INFO))
+        if (isCacheDisabled()) {
+            if (LOGGER.isLoggable(INFO)) {
                 LOGGER.log(INFO, "Image cache is disabled.");
+            }
+        }
         // virtual mode enabled ? --> initialize image cache
-        else if (GeneralPreferences.getVirtualMode())
+        else if (GeneralPreferences.getVirtualMode()) {
+            LOGGER.log(DEBUG, "Trying to enable virtual mode at startup.");
             ImageCache.init(ApplicationPreferences.getCacheMemoryMB(), ApplicationPreferences.getCachePath());
+        }
 
         final long currentTime = System.currentTimeMillis();
         final long halfDayInterval = 1000 * 60 * 60 * 12;
